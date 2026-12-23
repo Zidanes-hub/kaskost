@@ -1473,14 +1473,26 @@ function importBlock(){
 }
 
 /* ---------- v20: pengenal pola ringan (statistik + Naive Bayes), jalan di HP, tanpa AI ---------- */
+/* riwayat pola: catatan 2 periode sebelum periode berjalan, urut lama ke baru */
+let PAST=[];
+async function loadPast(){
+ PAST=[];
+ if(!P.db||!P.db.collection)return;
+ try{
+  const cur=cycKey(),qs=await withTimeout(P.db.collection('data/users/'+P.uid).get());
+  PAST=qs.docs.filter(d=>/^c\d{8}$/.test(d.id)&&d.id<cur).sort((a,b)=>a.id<b.id?-1:1).slice(-2)
+   .flatMap(d=>{const x=migrateCyc(JSON.parse(JSON.stringify(d.data()||{})));return x.newer||!x.doc||!Array.isArray(x.doc.tx)?[]:x.doc.tx;});
+ }catch(e){}
+}
 const WDN=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
 const ML={
  HBL:['pagi','siang','sore','malam'],
+ data:()=>PAST.concat(state.tx),
  hb:h=>h<10?0:h<15?1:h<19?2:3,
  toks:t=>String(t||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>2),
  /* tebak jenis catatan dari jam dan hari: Naive Bayes dengan smoothing Laplace */
  habit(){
-  const T=state.tx.filter(t=>t.at&&['warung','masak','kopi','delivery'].includes(t.type));
+  const T=ML.data().filter(t=>t.at&&['warung','masak','kopi','delivery'].includes(t.type));
   if(T.length<8)return null;
   const now=new Date(Date.now()),h=ML.hb(now.getHours()),w=now.getDay(),N=T.length;
   const types=[...new Set(T.map(t=>t.type))];let tot=0;
@@ -1495,7 +1507,7 @@ const ML={
  },
  /* nominal janggal: pagar IQR per jenis */
  anomaly(type,amount){
-  const A=state.tx.filter(t=>t.type===type&&t.amount>0).map(t=>t.amount).sort((a,b)=>a-b);
+  const A=ML.data().filter(t=>t.type===type&&t.amount>0).map(t=>t.amount).sort((a,b)=>a-b);
   if(A.length<8)return null;
   const q=p=>A[Math.floor((A.length-1)*p)],q1=q(.25),q3=q(.75),iqr=Math.max(q3-q1,1000);
   if(amount>q3+2.5*iqr)return {dir:'tinggi',q1,q3};
@@ -1505,7 +1517,7 @@ const ML={
  /* tebak kategori dari kata di catatan: Naive Bayes multinomial */
  suggestCat(type,note){
   const tk=ML.toks(note);if(!tk.length)return null;
-  const T=state.tx.filter(t=>t.type===type&&t.cat&&t.note);if(T.length<5)return null;
+  const T=ML.data().filter(t=>t.type===type&&t.cat&&t.note);if(T.length<5)return null;
   const cats=[...new Set(T.map(t=>t.cat))];if(cats.length<2)return null;
   const known=new Set(T.flatMap(t=>ML.toks(t.note)));if(!tk.some(w=>known.has(w)))return null;
   const V=known.size+1;
@@ -2599,6 +2611,8 @@ async function loadCycle(){
  if(my!==P.tok)return false;
  const d=snap.exists?snap.data():null;
  applyCyc(d);
+ await loadPast();
+ if(my!==P.tok)return false;
  state.day=realDayOf(CY);
  P.last.cyc=JSON.stringify(cycDoc());P.last.key=cycKey();P.base.cyc=JSON.parse(P.last.cyc);P.cc=canon(P.base.cyc);P.loaded=true;
  return true;

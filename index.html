@@ -1,4 +1,5 @@
 <!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' width='64' height='64' aria-hidden='true'%3E%3Crect width='64' height='64' rx='18' fill='%23E7FE25'/%3E%3Cpath class='kk-roof' pathLength='1' d='M13 31L32 15l19 16M18 29v20h28V29' fill='none' stroke='%23013F32' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cg class='kk-coin'%3E%3Ccircle cx='32' cy='38' r='7.5' fill='%23013F32'/%3E%3Cpath d='M32 34.5v7' stroke='%23E7FE25' stroke-width='2.6' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E">
 <title>KasKost</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
@@ -654,6 +655,33 @@ body{overscroll-behavior-y:contain}
 }
 </style>
 <style>
+.week{gap:10px;padding:12px 10px}.week ul{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:0;padding:0;list-style:none}
+.week li{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 6px;border-radius:14px;animation:wk .35s calc(var(--n)*40ms) both}
+.week li small{font-size:11px;color:var(--muted)}.week li b{font-size:16px}.week li span{height:18px}
+.week li i{width:100%;height:4px;background:var(--surface-3);transform-origin:left}
+.week li.safe i{background:var(--accent);animation:wkbar .3s calc(.25s + var(--n)*70ms) both}
+.week li.plan i{background:rgba(231,254,37,.32)}
+.week li.now{background:rgba(253,253,253,.1)}
+.week li.buy{background:var(--accent);color:var(--accent-ink)}.week li.buy small{color:var(--accent-ink)}.week li.buy i{background:var(--accent-ink)}
+.week li.buy span{animation:bob 1.6s .8s ease-in-out 3}
+.week p{font-size:13.5px;text-align:center}.week p b{color:var(--accent)}
+@keyframes wk{from{opacity:0;transform:translateY(8px)}}
+@keyframes wkbar{from{transform:scaleX(0)}}
+@keyframes bob{50%{transform:translateY(-3px)}}
+</style>
+<style>
+.tb{gap:8px}
+.tb-head,.tb-main{display:grid;grid-template-columns:minmax(0,1fr) 74px 52px;gap:6px;align-items:center}
+.tb-head{padding-left:36px;font-size:12px;color:var(--muted)}.tb-head span:last-child{text-align:right}
+.tb-row{display:flex;align-items:center;gap:4px;border-top:1px solid var(--line)}
+.tb-row .ck{margin:0 0 0 -10px}
+.tb-main{flex:1;min-width:0;min-height:46px;border:0;background:transparent;text-align:left;padding:4px 0;font-size:14px}
+.tb-main .nm{font-weight:600;overflow-wrap:anywhere}.tb-main .qt{color:var(--muted);font-size:13px}
+.tb-main .pr{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.tb-row.done .nm,.tb-row.done .pr{opacity:.55;text-decoration:line-through}
+.tb-edit{display:flex;flex-direction:column;gap:8px;padding:4px 0 10px}
+</style>
+<style>
 .set-menu{padding:4px 14px;gap:0}
 .set-row{display:grid;grid-template-columns:24px minmax(0,1fr) 12px;gap:14px;align-items:center;min-height:58px;border:0;border-top:1px solid var(--line);background:transparent;text-align:left;padding:6px 2px}
 .set-row:first-child{border-top:0}
@@ -675,6 +703,16 @@ body{overscroll-behavior-y:contain}
 (function(){
  if(!window.supabase)return; /* CDN gagal: aplikasi jalan sebagai mode demo */
  const sb=window.supabase.createClient('https://gjtalvjwhhiayhhsvnwh.supabase.co','sb_publishable_FPWabfb1R1tiverBJzd5HA_M66WF0IJ');
+ const MARK=s=>'<svg viewBox="0 0 64 64" width="'+s+'" height="'+s+'" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#E7FE25"/><path class="kk-roof" pathLength="1" d="M13 31L32 15l19 16M18 29v20h28V29" fill="none" stroke="#013F32" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g class="kk-coin"><circle cx="32" cy="38" r="7.5" fill="#013F32"/><path d="M32 34.5v7" stroke="#E7FE25" stroke-width="2.6" stroke-linecap="round"/></g></svg>';
+ (function(){
+  const st=document.createElement('style');
+  st.textContent='.kk-roof{stroke-dasharray:1;animation:kkdraw .7s ease-out both}.kk-coin{transform-origin:32px 38px;animation:kkpop .45s .55s cubic-bezier(.3,1.6,.5,1) both}@keyframes kkdraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes kkpop{from{transform:scale(0)}to{transform:scale(1)}}@keyframes kkup{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}@keyframes kkout{to{opacity:0;visibility:hidden}}#kk-splash{position:fixed;inset:0;z-index:10001;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#013F32;color:#FDFDFD;font:800 34px Manrope,system-ui,sans-serif;animation:kkout .35s 1.35s forwards;pointer-events:none}#kk-splash span{animation:kkup .45s .5s both}#kk-auth form>*{animation:kkup .45s both}#kk-auth form>*:nth-child(2){animation-delay:.06s}#kk-auth form>*:nth-child(3){animation-delay:.12s}#kk-auth form>*:nth-child(n+4){animation-delay:.18s}@media (prefers-reduced-motion:reduce){#kk-splash{display:none}}';
+  document.head.appendChild(st);
+  let seen=false;try{seen=sessionStorage.getItem('kk_splash')==='1';sessionStorage.setItem('kk_splash','1');}catch(e){}
+  if(seen)return;
+  const sp=document.createElement('div');sp.id='kk-splash';sp.setAttribute('aria-hidden','true');sp.innerHTML=MARK(104)+'<span>KasKost</span>';
+  document.body.appendChild(sp);setTimeout(()=>sp.remove(),1800);
+ })();
  const must=r=>{if(r.error)throw r.error;return r.data;};
  const snapOf=row=>({exists:!!row,data:()=>row&&row.doc});
  const keyOf=p=>p.split('/').pop();
@@ -686,7 +724,7 @@ body{overscroll-behavior-y:contain}
    const inp='width:100%;box-sizing:border-box;min-height:50px;border-radius:14px;border:1px solid rgba(253,253,253,.25);background:#232D29;color:#FDFDFD;padding:0 14px;font:inherit;font-size:16px';
    const btn='min-height:50px;border-radius:14px;font:inherit;font-weight:700;font-size:15px;';
    d.innerHTML='<form style="margin:auto;width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px">'
-    +'<h1 style="margin:0;font-size:32px;color:#E7FE25">KasKost</h1><p style="margin:0;color:#9FB3AB">Masuk supaya catatanmu tersimpan di akunmu.</p>'
+    +'<div style="display:flex;align-items:center;gap:12px">'+MARK(52)+'<h1 style="margin:0;font-size:32px;color:#E7FE25">KasKost</h1></div><p style="margin:0;color:#9FB3AB">Masuk supaya catatanmu tersimpan di akunmu.</p>'
     +'<input id="ka-e" type="email" required autocomplete="email" placeholder="Email" aria-label="Email" style="'+inp+'">'
     +'<input id="ka-p" type="password" required minlength="8" autocomplete="current-password" placeholder="Kata sandi (min. 8 karakter)" aria-label="Kata sandi" style="'+inp+'">'
     +'<button type="submit" style="'+btn+'border:0;background:#E7FE25;color:#013F32">Masuk</button>'
@@ -1939,6 +1977,22 @@ function viewHist(){
 }
 
 /* ---------- rencana ---------- */
+function weekStrip(sh,lastD){
+ const due=sh.needed&&sh.due,shop=!sh.needed?null:due?state.day:sh.shopBy,have=sh.firstShort?sh.firstShort.d-1:lastD,until=due?sh.ws+sh.H-1:have,count=have-state.day+1;
+ const nm=d=>d===state.day?'hari ini':DAYS[dateOf(d).getDay()];
+ const cells=Array.from({length:7},(_,n)=>{const d=state.day+n,dt=dateOf(d),buy=d===shop,safe=d<=have,later=!safe&&d<=until;
+  return `<li class="${[n?'':'now',safe?'safe':later?'plan':'',buy?'buy':''].join(' ')}" style="--n:${n}" aria-label="${DAYS[dt.getDay()]} ${dt.getDate()}${buy?', belanja':''}${safe?', bahan aman':''}"><small>${DAYS[dt.getDay()].slice(0,3)}</small><b>${dt.getDate()}</b><span>${buy?ic('bag','sm'):''}</span><i></i></li>`;}).join('');
+ const stok=count>0?`Stok cukup <b>${count} hari</b> (sampai ${nm(have)})`:'Stok <b>belum cukup</b> untuk masak hari ini';
+ const msg=stok+(due?`<br>Belanja hari ini, aman sampai <b>${nm(until)}</b>`:shop?`<br>Belanja <b>${nm(shop)}</b>`:'');
+ return `<section class="card week"><ul>${cells}</ul><p>${msg}</p></section>`;
+}
+const stockStep=k=>{const q=RECIPES.flatMap(r=>r.ing.filter(x=>x[0]===k).map(x=>x[1]));return q.length?Math.min(...q):(ING[k].step||1);};
+function stockCard(){
+ const have=Object.keys(ING).filter(k=>k in state.stock),rest=Object.keys(ING).filter(k=>!(k in state.stock));
+ const rows=have.map(k=>{const g=ING[k],q=Math.round((state.stock[k]||0)*100)/100;return `<div class="ing-row"><div class="col"><span class="nm">${esc(g.n)}</span>${q>0?'':'<span class="meta">Habis</span>'}</div><div class="stepper"><button type="button" data-act="stok-q" data-k="${k}" data-d="-1" aria-label="Kurangi stok ${esc(g.n)}" ${q>0?'':'disabled'}>−</button><output>${fmtQty(q)} ${esc(g.u)}</output><button type="button" data-act="stok-q" data-k="${k}" data-d="1" aria-label="Tambah stok ${esc(g.n)}">+</button></div></div>`;}).join('');
+ return `<section class="card"><h3 style="font-size:17px">Stok di kos</h3><p class="hint">Dipakai, hilang, atau dikasih ke teman? Kurangi di sini, jadwal belanja langsung menyesuaikan.</p>${rows?`<div>${rows}</div>`:'<p class="muted">Kosong. Setelah belanja dicatat, stok muncul di sini.</p>'}
+  ${rest.length?`<div class="field"><span class="lab">Sudah punya bahan lain?</span><div class="chips">${rest.map(k=>`<button type="button" class="chip" data-act="stok-q" data-k="${k}" data-d="1">+ ${esc(ING[k].n)}</button>`).join('')}</div></div>`:''}</section>`;
+}
 function viewPlan(){
  const c=calc(),plan=buildPlan(c),sh=shopState(plan),w=eff('warung');
  const lastD=plan.days.length?plan.days[plan.days.length-1].d:state.day;
@@ -1947,9 +2001,11 @@ function viewPlan(){
  else if(sh.due){head='Hari ini waktunya belanja';sub=`Makan ${sh.firstShort.d===state.day?'hari ini':'besok'} (${sh.firstShort.r.n}) belum ada bahannya. Belanja untuk ${sh.H} hari ke depan.`;pill=['r','Belanja sekarang'];}
  else{head='Belanja berikutnya '+dayName(sh.shopBy);sub=`Stok cukup sampai ${dayName(sh.firstShort.d-1)}. Daftar ini untuk belanja itu.`;pill=['y','Belum perlu'];}
  const meals=plan.days.reduce((a,d)=>a+d.slots.filter(x=>x.r&&x.d===undefined&&d.d>=sh.ws&&d.d<sh.ws+sh.H).length,0);
- const items=sh.items.map(i=>{const g=ING[i.k];return `<div class="shop-i${state.shopChecked[i.k]?' done':''}"><span class="nm" style="font-weight:600"><button type="button" class="ck" data-act="shop-check" data-k="${i.k}" aria-pressed="${!!state.shopChecked[i.k]}" aria-label="Centang ${esc(g.n)}"></button>${esc(g.n)} · ${fmtQty(i.qty)} ${esc(g.u)}</span><span class="b">${rp(i.cost)}</span><span class="meta">${rp(g.p)} per ${esc(g.u)}${i.days.length?' · dipakai '+i.days.map(d=>'tgl '+dateOf(d).getDate()).join(', '):' · tambahan dari kamu'}</span>
-  <div class="shop-ctl"><div class="stepper"><button type="button" data-act="shop-q" data-k="${i.k}" data-d="-1" aria-label="Kurangi ${esc(g.n)}">−</button><output>${fmtQty(i.qty)} ${esc(g.u)}</output><button type="button" data-act="shop-q" data-k="${i.k}" data-d="1" aria-label="Tambah ${esc(g.n)}">+</button></div>
-  <div class="row" style="gap:6px"><button type="button" class="icon-btn" data-act="edit-ing" data-k="${i.k}" aria-label="Ubah harga ${esc(g.n)}">${ic('pen','sm')}</button><button type="button" class="icon-btn bad" data-act="shop-skip" data-k="${i.k}" aria-label="Hapus ${esc(g.n)} dari daftar">${ic('x','sm')}</button></div></div></div>`;}).join('');
+ const items=sh.items.map(i=>{const g=ING[i.k],open=state.shopRow===i.k,done=!!state.shopChecked[i.k];return `<div class="tb-row${done?' done':''}">
+  <button type="button" class="ck" data-act="shop-check" data-k="${i.k}" aria-pressed="${done}" aria-label="Centang ${esc(g.n)}"></button>
+  <button type="button" class="tb-main" data-act="shop-row" data-k="${i.k}" aria-expanded="${open}"><span class="nm">${esc(g.n)}</span><span class="qt">${fmtQty(i.qty)} ${esc(g.u)}</span><span class="pr">${num(i.cost)}</span></button></div>
+  ${open?`<div class="tb-edit"><span class="hint">${rp(g.p)} per ${esc(g.u)}${i.days.length?' · dipakai tgl '+i.days.map(d=>dateOf(d).getDate()).join(', '):''}</span><div class="row"><div class="stepper"><button type="button" data-act="shop-q" data-k="${i.k}" data-d="-1" aria-label="Kurangi ${esc(g.n)}">−</button><output>${fmtQty(i.qty)} ${esc(g.u)}</output><button type="button" data-act="shop-q" data-k="${i.k}" data-d="1" aria-label="Tambah ${esc(g.n)}">+</button></div>
+  <div class="row" style="gap:6px"><button type="button" class="icon-btn" data-act="edit-ing" data-k="${i.k}" aria-label="Ubah harga ${esc(g.n)}">${ic('pen','sm')}</button><button type="button" class="icon-btn bad" data-act="shop-skip" data-k="${i.k}" aria-label="Hapus ${esc(g.n)} dari daftar">${ic('x','sm')}</button></div></div></div>`:''}`;}).join('');
  const addable=Object.keys(ING).filter(k=>!sh.items.some(i=>i.k===k));
  const addBox=`<div class="field"><span class="lab">Tambah ke daftar belanja</span><div class="chips">${addable.map(k=>`<button type="button" class="chip" data-act="shop-add" data-k="${k}">+ ${esc(ING[k].n)}</button>`).join('')}<button type="button" class="chip" data-act="add-ing">+ Bahan baru</button></div></div>`;
  const stock=Object.keys(state.stock).filter(k=>ING[k]&&state.stock[k]>0.01).map(k=>`${ING[k].n} ${fmtQty(Math.round(state.stock[k]*10)/10)} ${ING[k].u}`);
@@ -1972,25 +2028,35 @@ function viewPlan(){
   return `<div class="daygroup"><div class="dayhead"><h3>${dayName(day.d)}${isToday?' · hari ini':''}</h3></div>${rows}</div>`;
  }).join('');
  const log=state.shopLog.slice().reverse().map(l=>`<div class="shop-i"><span class="nm" style="font-weight:600">${dayName(l.day)}</span><span class="b">${rp(l.total)}</span><span class="meta">${l.items.map(i=>(i.n||'bahan').toLowerCase()+' '+fmtQty(i.qty)).join(', ')}</span></div>`).join('');
- return `<header class="top"><div class="col"><span class="eyebrow">${shortDate(dateOf(state.day))} · ${plan.days.length} hari ke depan</span><h1>Belanja dan menu</h1></div></header>
- <section class="card hero"><div class="row"><span class="eyebrow">Rencana belanja</span><span class="pill ${pill[0]}">${pill[1]}</span></div>
-  <h2 style="font-size:22px">${head}</h2><p class="muted">${esc(sub)}</p>
-  ${sh.items.length?`<div>${items}</div><div class="total"><span>Perkiraan total</span><span class="num">${rp(sh.total)}</span></div>
-  <p class="hint">Jumlah dan harga bisa kamu ubah. Dihitung sebagai belanja stok, bukan jajan: langsung mengurangi saldo dan menggeser rentang aman, tapi tidak dianggap boros hari itu.</p>
-  ${(()=>{const ck=sh.items.filter(i=>state.shopChecked[i.k]),cs=sum(ck.map(i=>i.cost));return `<p class="hint">${ck.length?`Tercentang ${ck.length} dari ${sh.items.length} · ${rp(cs)}. Yang belum dicentang tetap di daftar.`:'Centang barang yang sudah masuk keranjang. Tanpa centang, semua dicatat.'}</p>`;})()}
-  <button type="button" class="btn primary full" data-act="open-shop">${sh.items.some(i=>state.shopChecked[i.k])?'Catat yang tercentang':'Sudah belanja, catat semua'}</button>`:`<p class="muted">${sh.needed?'Semua item sudah kamu hapus dari daftar.':'Belum ada yang perlu dibeli.'}</p>`}
-  ${addBox}
-  ${sh.edited?'<button type="button" class="btn link" data-act="shop-reset">Kembalikan daftar otomatis</button>':''}</section>
+ const week=weekStrip(sh,lastD);
+ const tab=state.planTab||'belanja',ck=sh.items.filter(i=>state.shopChecked[i.k]),open=!!state.shopOpen;
+ const head0=`<header class="top"><div class="col"><h1>Belanja dan menu</h1></div></header>
+ <div class="seg wide" role="group" aria-label="Bagian">${[['belanja','Belanja'],['menu','Menu'],['stok','Stok']].map(([k,l])=>`<button type="button" data-act="plan-tab" data-k="${k}" aria-pressed="${tab===k}">${l}</button>`).join('')}</div>`;
+ if(tab==='menu')return `${head0}
+ <section class="card"><h3 style="font-size:17px">Jadwal makan</h3>${sched||'<p class="muted">Tidak ada hari tersisa.</p>'}
+  <p class="tip">${state.tools.kulkas?'Ada kulkas, jadi belanja dibuat 4 harian.':'Tanpa kulkas, belanja dibuat 2 harian.'} ${plan.cookAll?'Anggaran lagi ketat, semua makan dijadwalkan masak.':'Anggaran longgar, satu makan per hari boleh beli.'}</p></section>
  ${ideasCard()}
+ ${recipesCard()}`;
+ if(tab==='stok')return `${head0}
+ ${week}
+ ${stockCard()}
  <section class="card"><div class="row"><h3 style="font-size:17px">Bahan dan harga</h3><span class="eyebrow">${Object.keys(ING).length} bahan</span></div>
-  <p class="hint">Harga ini dipakai untuk perkiraan belanja dan biaya tiap menu. Ubah sesuai harga di tempatmu.</p>
   <div>${ingRows||'<p class="muted">Belum ada bahan.</p>'}</div>
   <button type="button" class="btn full" data-act="add-ing">${ic('plus','sm')}Tambah bahan</button></section>
- ${recipesCard()}
- <section class="card"><h3 style="font-size:17px">Jadwal makan</h3>${sched||'<p class="muted">Tidak ada hari tersisa.</p>'}
-  <p class="tip">Menu disusun dari resep termurah yang cocok dengan alatmu, diselang-seling supaya tidak bosan. ${state.tools.kulkas?'Ada kulkas, jadi belanja dibuat 4 harian.':'Tanpa kulkas bahan cepat rusak, jadi belanja dibuat 2 harian.'} ${plan.cookAll?'Anggaran lagi ketat, semua makan dijadwalkan masak.':'Anggaran longgar, satu makan per hari boleh beli.'}</p></section>
- <section class="card"><h3 style="font-size:17px">Stok di kos</h3>${stock.length?`<div class="chips">${stock.map(x=>`<span class="pill n">${x}</span>`).join('')}</div>`:'<p class="muted">Kosong. Setelah belanja dicatat, stok muncul di sini dan berkurang tiap kali kamu menandai "Sudah masak".</p>'}</section>
  ${log?`<section class="card"><h3 style="font-size:17px">Log belanja</h3><div>${log}</div></section>`:''}`;
+ return `${head0}
+ ${week}
+ <section class="card hero"><div class="row"><span class="eyebrow">Rencana belanja</span><span class="pill ${pill[0]}">${pill[1]}</span></div>
+  ${open?'':`<h2 style="font-size:21px">${head}</h2>`}
+  ${sh.items.length?`<div class="row"><span class="muted">${sh.items.length} bahan · untuk ${sh.H} hari</span><span class="bal-big" style="font-size:28px">${rp(sh.total)}</span></div>
+  <button type="button" class="btn full${open?'':' primary'}" data-act="shop-open" aria-expanded="${open}">${open?'Tutup daftar':'Lihat daftar bahan'}</button>`:`<p class="muted">${esc(sub)}</p>`}</section>
+ ${open||!sh.items.length?`<section class="card tb">${sh.items.length?`<div class="tb-head"><span>Bahan</span><span>Jumlah</span><span>Rp</span></div>${items}
+  <div class="total"><span>Total</span><span class="num">${rp(sh.total)}</span></div>
+  <p class="hint">Ketuk nama bahan untuk mengubah jumlah atau harga. ${ck.length?`Tercentang ${ck.length} · ${rp(sum(ck.map(i=>i.cost)))}.`:'Tanpa centang, semua dicatat.'}</p>
+  <button type="button" class="btn primary full" data-act="open-shop">${ck.length?'Catat yang tercentang':'Sudah belanja, catat semua'}</button>`:''}
+  <button type="button" class="btn full" data-act="shop-addbox" aria-expanded="${!!state.shopAdding}">${ic('plus','sm')}Tambah bahan</button>
+  ${state.shopAdding?addBox:''}
+  ${sh.edited?'<button type="button" class="btn link" data-act="shop-reset">Kembalikan daftar otomatis</button>':''}</section>`:''}`;
 }
 
 /* ---------- atur: satu layar berisi kategori, tiap kategori punya halaman sendiri ---------- */
@@ -2365,6 +2431,11 @@ document.addEventListener('click',e=>{
  else if(a==='shop-add'){const k=b.dataset.k,E=state.shopEdit;delete E.skip[k];if(!shopState(buildPlan(calc())).items.some(x=>x.k===k))E.extra[k]=ING[k].step||1;render();}
  else if(a==='shop-reset'){state.shopEdit={skip:{},qty:{},extra:{}};render();}
  else if(a==='open-shop'){const c0=calc(),s0=shopState(buildPlan(c0));if(!s0.items.length){toast('Stok masih cukup');return;}const ck=s0.items.filter(i=>state.shopChecked[i.k]),use=(ck.length?ck:s0.items).map(i=>({k:i.k,qty:i.qty,cost:i.cost,est:i.cost}));openSheet({mode:'shop',items:use,amount:sum(use.map(i=>i.cost))});}
+ else if(a==='plan-tab'){state.planTab=b.dataset.k;render();window.scrollTo(0,0);}
+ else if(a==='shop-open'){state.shopOpen=!state.shopOpen;state.shopRow=null;render();}
+ else if(a==='shop-row'){state.shopRow=state.shopRow===b.dataset.k?null:b.dataset.k;render();}
+ else if(a==='shop-addbox'){state.shopAdding=!state.shopAdding;render();}
+ else if(a==='stok-q'){const k=b.dataset.k,st=stockStep(k);state.stock[k]=Math.max(0,Math.round(((state.stock[k]||0)+st*+b.dataset.d)*1000)/1000);delete state.shopEdit.qty[k];delete state.shopEdit.skip[k];render();}
  else if(a==='shop-check'){const k=b.dataset.k;if(state.shopChecked[k])delete state.shopChecked[k];else state.shopChecked[k]=true;render();}
  else if(a==='save-shop'){
   const sh=state.sheet;if(!(sh.amount>0))return;

@@ -653,6 +653,42 @@ body{overscroll-behavior-y:contain}
  .sheet.add .keypad{gap:4px;padding:5px}
  .sheet.add{gap:5px}
 }
+
+.ing-two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:10px}
+.ing-two input{width:100%;min-width:0}
+.sheet.ingf{gap:12px;padding-top:14px}
+.sheet.ingf>*{flex-shrink:0}
+.sheet.ingf{overflow-y:auto}
+.sheet.ingf .field{gap:6px}
+.sheet.ingf .amtbox input{font-size:30px}
+.sheet.ingf .adj button{min-height:40px}
+.ing-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ing-grid .chip{min-height:44px;padding:6px 10px;font-size:13px;line-height:1.25;text-align:left;border-radius:14px}
+.sheet.ingf .ing-use{flex-wrap:nowrap;font-size:13px;font-weight:600}
+.sheet.ingf .ing-use>span{display:flex;flex-direction:column;min-width:0}
+.sheet.ingf .ing-use small{font-weight:400;color:var(--muted)}
+.sheet.ingf .ing-use .stepper{flex:none}
+.sheet.ingf #ing-save{position:sticky;bottom:0;box-shadow:0 0 0 8px #161B19}
+.seg.wide .ml-tab{display:flex;align-items:center;justify-content:center;gap:5px;color:var(--accent)}
+.seg.wide .ml-tab[aria-pressed="true"]{background:var(--accent);color:#013F32}
+.seg.wide button{padding:0 4px;font-size:13.5px;white-space:nowrap;min-width:0}
+.mlpanel{display:flex;flex-direction:column;gap:8px;min-height:300px}
+.mlpanel h2{font-size:18px;margin:0}.mlpanel p{margin:0}
+.mlvis{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.mlvis svg{animation:mlin .3s ease}@keyframes mlin{from{opacity:0;transform:translateY(6px)}}
+.mlvis svg text{font-size:11px;fill:var(--muted);font-family:inherit}.mlvis svg text.hi{fill:#E7FE25;font-weight:700;font-size:13px}
+.mlvis .ax{stroke:#FDFDFD;stroke-opacity:.22}
+.mlrun{animation:mlrun .7s linear}@keyframes mlrun{from{stroke-dashoffset:40}}
+.mlhz,.mltabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.mlhz{grid-template-columns:1fr 1fr 1.45fr}
+.mlhz button,.mltabs button{min-height:40px;padding:0 4px;border-radius:14px;border:1px solid rgba(253,253,253,.08);background:var(--surface-2);color:var(--fg);font-weight:600;font-size:13px;white-space:nowrap}
+.mlhz button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.mltabs button[aria-pressed="true"]{background:var(--accent);color:#013F32}
+.mlpr{display:flex;flex-direction:column;gap:5px;font-size:13.5px;color:var(--muted)}.mlpr>div{display:flex;justify-content:space-between}
+.mlpr>i{display:block;height:9px;border-radius:9px;background:rgba(253,253,253,.1)}.mlpr u{display:block;height:100%;border-radius:9px;background:rgba(253,253,253,.35)}
+.mlpr.lead{color:var(--fg);font-weight:700}.mlpr.lead u{background:#E7FE25}
+.mldots{display:flex;gap:6px}.mldots i{flex:1;height:10px;border-radius:9px;background:rgba(253,253,253,.12)}.mldots i.on{background:#E7FE25}
+@media (prefers-reduced-motion:reduce){.mlvis svg,.mlrun{animation:none}}
 </style>
 <style>
 .week{gap:10px;padding:12px 10px}.week ul{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:0;padding:0;list-style:none}
@@ -859,6 +895,7 @@ const dayName=d=>{const dt=dateOf(d);return DAYS[dt.getDay()]+', '+shortDate(dt)
 const fmtQty=q=>Number.isInteger(q)?String(q):(Math.round(q*100)/100).toString().replace('.',',');
 
 const IC={
+  spark:'<path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/>',
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
   wallet:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/>',
   shield:'<path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/>',
@@ -1529,7 +1566,7 @@ const ML={
  hb:h=>h<10?0:h<15?1:h<19?2:3,
  toks:t=>String(t||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>2),
  /* tebak jenis catatan dari jam dan hari: Naive Bayes dengan smoothing Laplace */
- habit(){
+ habit(all){
   const T=ML.data().filter(t=>t.at&&['warung','masak','kopi','delivery'].includes(t.type));
   if(T.length<8)return null;
   const now=new Date(Date.now()),h=ML.hb(now.getHours()),w=now.getDay(),N=T.length;
@@ -1538,6 +1575,7 @@ const ML={
    const ph=(A.filter(t=>ML.hb(new Date(t.at).getHours())===h).length+1)/(n+4);
    const pw=(A.filter(t=>new Date(t.at).getDay()===w).length+1)/(n+7);
    const v=(n/N)*ph*pw;tot+=v;return [k,v,A];}).sort((a,b)=>b[1]-a[1]);
+  if(all)return sc.map(x=>[x[0],x[1]/tot]);
   const [k,v,A]=sc[0],conf=v/tot;
   if(conf<.45||A.length<4)return null;
   const am=A.slice(-9).map(t=>t.amount).sort((a,b)=>a-b);
@@ -1571,15 +1609,15 @@ const ML={
   let rate=hist[0].v;hist.forEach(x=>{rate=.7*rate+.3*x.v;});
   const mean=hist.reduce((a,x)=>a+x.v,0)/hist.length,fac={};
   if(hist.length>=14&&mean>0)for(let w=0;w<7;w++){const A=hist.filter(x=>dateOf(x.d).getDay()===w);if(A.length>=2)fac[w]=Math.min(1.6,Math.max(.6,(A.reduce((a,x)=>a+x.v,0)/A.length)/mean));}
-  let cum=0,runout=null;const fa=state.freeAmt||40000;let act=0;
+  let cum=0,runout=null;const fa=state.freeAmt||40000;let act=0;const proj=[],avail=c.R0-c.T;
   for(let d=state.day;d<=CY.L;d++){if(pausedDay(d))continue;act++;
    let e=Math.max(rate*(fac[dateOf(d).getDay()]||1),(state.free||[]).includes(d)?fa:0);
    if(d===state.day)e=Math.max(0,e-c.T);
-   cum+=e;if(runout===null&&cum>c.R0)runout=d;}
+   cum+=e;proj[d]=avail-cum;if(runout===null&&cum>avail)runout=d;}
   const cut=Math.max(0,Math.ceil((rate-Math.max(0,c.R0)/Math.max(1,act))/500)*500);
   let trend=null;if(hist.length>=10){const a=hist.slice(-7),b=hist.slice(-14,-7);if(b.length>=3){const ma=a.reduce((x,y)=>x+y.v,0)/a.length,mb=b.reduce((x,y)=>x+y.v,0)/b.length;if(mb>0)trend=Math.round((ma-mb)/mb*100);}}
   let peak=null;const ks=Object.keys(fac);if(ks.length){const w=ks.sort((a,b)=>fac[b]-fac[a])[0];if(fac[w]>=1.2)peak={w:+w,v:rate*fac[w]};}
-  return {rate,runout,left:c.R0-cum,cut,trend,peak,act};
+  return {rate,runout,left:avail-cum,cut,trend,peak,act,proj};
  }
 };
 function anomNote(sh){
@@ -1596,17 +1634,6 @@ function habitHome(){
  const h=ML.habit();if(!h)return '';
  const when=ML.HBL[ML.hb(new Date(Date.now()).getHours())];
  return `<section class="card habit"><div class="row"><div class="col"><span class="eyebrow">Biasanya ${when} begini</span><b>${TYPES[h.type].label} · ±${rb(h.amount)}</b><span class="hint">Dari ${h.n} catatanmu, keyakinan ${Math.round(h.conf*100)}%</span></div><button type="button" class="btn sm primary" data-act="habit-add" data-type="${h.type}" data-amt="${h.amount}">Catat</button></div></section>`;
-}
-function mlCard(c){
- const f=ML.forecast(c);
- if(!f)return `<section class="card"><span class="eyebrow">Prediksi pola</span><p class="muted">Butuh catatan minimal 5 hari untuk membaca polamu. Dihitung di HP, tanpa AI dan tanpa biaya.</p></section>`;
- const tone=f.runout?(CY.L-f.runout>5?'r':'y'):'g';
- return `<section class="card"><div class="row"><span class="eyebrow">Prediksi pola</span><span class="pill ${tone} sm">${f.runout?'Diperkirakan habis lebih awal':'Diperkirakan cukup'}</span></div>
- <p>Laju belanjamu sekarang sekitar <b>${rp(Math.round(f.rate/500)*500)}</b> per hari. Hari terbaru dihitung lebih berat.</p>
- <p>${c.R0<=0?`Saldo operasional periode ini sudah habis. Pengeluaran berikutnya memakai dana darurat atau uang tambahan.`:f.runout?`Kalau begini terus, saldo operasional habis sekitar <b>${dayName(f.runout)}</b>, ${CY.L-f.runout+1} hari sebelum periode berakhir. Turunkan sekitar <b>${rp(f.cut)}</b> per hari supaya cukup.`:`Perkiraan sisa saldo di akhir periode: <b>${rp(Math.max(0,f.left))}</b>.`}</p>
- ${f.trend!==null&&Math.abs(f.trend)>=8?`<p>Seminggu terakhir <b>${Math.abs(f.trend)}% ${f.trend<0?'lebih hemat':'lebih boros'}</b> dari pekan sebelumnya.</p>`:''}
- ${f.peak?`<p>Hari paling boros: <b>${WDN[f.peak.w]}</b>, sekitar ${rp(Math.round(f.peak.v/500)*500)}.</p>`:''}
- <p class="hint">Dihitung di HP dari catatanmu: rata-rata bergerak dan pola hari. Belum termasuk belanja bahan atau tagihan baru. Tanpa AI, tanpa biaya.</p></section>`;
 }
 function exportCard(){
  return `<section class="card"><b>Ekspor data</b><p class="hint">Unduh catatan periode ${shortDate(CY.start)} sampai ${shortDate(dateOf(CY.L))}. CSV bisa dibuka di Excel atau Google Sheets, PDF untuk laporan.</p>
@@ -1707,7 +1734,7 @@ function projectNow(c){
  const rate=c.inc>0?(c.inc-proj-state.used)/c.inc:0;
  return {spent,proj,rate};
 }
-const histTabs=()=>`<div class="seg wide" role="group" aria-label="Rentang"><button type="button" data-act="hist-tab" data-v="now" aria-pressed="${state.histTab==='now'}">Periode ini</button><button type="button" data-act="hist-tab" data-v="all" aria-pressed="${state.histTab==='all'}">Antar periode</button></div>`;
+const histTabs=()=>`<div class="seg wide" role="group" aria-label="Rentang"><button type="button" data-act="hist-tab" data-v="now" aria-pressed="${state.histTab==='now'}">Periode ini</button><button type="button" data-act="hist-tab" data-v="all" aria-pressed="${state.histTab==='all'}">Antar periode</button><button type="button" class="ml-tab" data-act="hist-tab" data-v="ml" aria-pressed="${state.histTab==='ml'}">${ic('spark','sm')}Pola pintar</button></div>`;
 function viewPeriods(){
  const c=calc(),pr=projectNow(c),H=state.hist.slice().reverse(),gp=goalPill(pr.rate);
  const totalSaved=sum(state.hist.map(h=>h.saved)),fund=sum(state.hist.map(h=>h.locked))+c.locked;
@@ -1931,8 +1958,101 @@ function quickBase(){
   `<button type="button" class="q dash" data-act="add" data-type="lain">${ic('plus')}<span class="l">Lainnya</span><span class="h">Shopee dll.</span></button><button type="button" class="q dash" data-act="open-bill">${ic('plus')}<span class="l">Tagihan</span><span class="h">laundry, paket</span></button>`;
 }
 /* ---------- riwayat ---------- */
+function polaRules(c){
+ const txs=c.txs,budget=c.budget,byDay={},byDayN={};
+ // pola
+ const pola=[];
+ const w1=sum(txs.filter(t=>t.day<=7)), fair=7/CY.L;
+ if(state.day>7&&w1/budget>fair*1.15)pola.push(['r',`Minggu pertama menghabiskan <b>${Math.round(w1/budget*100)}%</b> anggaran. Jatah wajar sekitar ${Math.round(fair*100)}%.`]);
+ const kopi=txs.filter(t=>t.type==='kopi');
+ if(kopi.length&&sum(kopi)/budget>0.08)pola.push(['y',`Kopi dan jajan muncul <b>${kopi.length} kali</b>, total ${rp(sum(kopi))} (${Math.round(sum(kopi)/budget*100)}% anggaran).`]);
+ const thr=budget/CY.L*1.5; txs.forEach(t=>{byDay[t.day]=(byDay[t.day]||0)+t.amount;if(!NOD(t))byDayN[t.day]=(byDayN[t.day]||0)+t.amount;});
+ const high=Object.keys(byDayN).filter(d=>byDayN[d]>thr&&!txs.some(t=>t.day==d&&t.type==='lain'&&t.amount>=20000)).sort((a,b)=>byDayN[b]-byDayN[a]);
+ if(high.length)pola.push(['y',`<b>${high.length} hari</b> melewati ${rp(r500(thr))}. Paling boros: ${dayName(+high[0])} (${rp(byDayN[high[0]])}).`]);
+ const lain=txs.filter(t=>t.type==='lain');
+ if(lain.length)pola.push(['n',`Pengeluaran di luar rekomendasi: <b>${rp(sum(lain))}</b> (${lain.length} catatan), sudah memotong saldo.`]);
+ const last10=txs.filter(t=>t.day>state.day-10), mk=last10.filter(t=>t.type==='masak').length, meals=last10.filter(t=>TYPES[t.type].meal).length;
+ if(mk>=3){const w=eff('warung'),ms=r500((cookList()[0].min+cookList()[0].max)/2);pola.push(['g',`10 hari terakhir kamu masak <b>${mk} dari ${meals}</b> kali makan. Hemat sekitar <b>${rp(mk*Math.max(0,w.med-ms))}</b> dibanding beli.`]);}
+ return pola;
+}
+const mlK=v=>state.sec.hide?'•••':rb(v);
+const mlSvg=(b,l)=>`<svg viewBox="0 0 296 176" width="100%" role="img" aria-label="${l}">${b}</svg>`;
+const mlTx=(x,y,t,a,hi)=>`<text x="${x}" y="${y}" text-anchor="${a||'start'}"${hi?' class="hi"':''}>${t}</text>`;
+const mlDots=(n,need)=>`<div class="mldots" aria-hidden="true">${Array.from({length:need},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`;
+const mlNeed=(cap,n,need,note)=>({cap,h:`Butuh ${need-n} data lagi`,vis:mlDots(n,need),note:`${n} dari ${need} terkumpul. ${note}`});
+const ML_VIEWS={
+ saldo(c){
+  const cap='Prediksi sisa saldo',f=ML.forecast(c);
+  const nh=Array.from({length:state.day-1},(_,i)=>i+1).filter(d=>!pausedDay(d)&&!(state.free||[]).includes(d)).length;
+  if(!f||!c.txs.length)return mlNeed(cap,c.txs.length?Math.min(nh,4):0,5,'Dihitung dari hari-hari yang sudah lewat.');
+  const L=CY.L,now=c.R0-c.T,H=[[3,'3 hari'],[7,'7 hari'],[0,'Akhir periode']],hz=state.mlH===undefined?7:state.mlH;
+  const last=hz?Math.min(L,state.day+hz):L,from=Math.max(1,state.day-7);
+  const act=[];for(let d=from;d<=state.day;d++)act.push([d,now+sum(c.txs.filter(t=>t.day>d))]);
+  const proj=[[state.day,now]];let v=now;for(let d=state.day;d<=last;d++){if(f.proj[d]!==undefined)v=f.proj[d];if(d>state.day)proj.push([d,v]);}
+  if(last===state.day)proj.push([last,v]);
+  const out=f.runout&&f.runout<=last,end=v;
+  const mx=Math.max(1,...act.map(a=>a[1]),now)*1.12,x=d=>8+(d-from)/Math.max(1,last-from)*280,y=n=>16+(mx-Math.max(0,n))/mx*130;
+  const near=x(state.day)>230;
+  let g=`<line x1="8" x2="288" y1="${y(0)}" y2="${y(0)}" class="ax"/>`+mlTx(8,y(0)-6,'0')+`<line x1="${x(state.day)}" x2="${x(state.day)}" y1="10" y2="${y(0)}" class="ax" stroke-dasharray="2 3"/>`;
+  g+=`<polyline points="${act.map(a=>x(a[0])+','+y(a[1])).join(' ')}" fill="none" stroke="#FDFDFD" stroke-width="2.5"/>`;
+  g+=`<polyline points="${proj.map(a=>x(a[0])+','+y(a[1])).join(' ')}" fill="none" stroke="#E7FE25" stroke-width="3" stroke-dasharray="6 4" class="mlrun"/>`;
+  g+=`<circle cx="${x(state.day)}" cy="${y(now)}" r="4.5" fill="#FDFDFD"/><circle cx="${x(last)}" cy="${y(end)}" r="5.5" fill="#E7FE25"/>`;
+  g+=mlTx(x(state.day),y(now)-10,mlK(Math.max(0,now)),near?'end':'middle')+mlTx(288,Math.min(y(end)+22,y(0)-6),now<=0?'Habis':out?'Habis ±'+shortDate(dateOf(f.runout)):'±'+mlK(end),'end',1);
+  g+=mlTx(8,168,shortDate(dateOf(from)))+(x(state.day)>70&&x(state.day)<215?mlTx(x(state.day),168,'Hari ini','middle'):'')+mlTx(288,168,shortDate(dateOf(last)),'end');
+  return {cap,h:now<=0?'Saldo operasional sudah habis':out?`Saldo habis sekitar ${shortDate(dateOf(f.runout))}`:`Sisa ±${mlK(end)} pada ${shortDate(dateOf(last))}`,vis:mlSvg(g,'Grafik sisa saldo dan perkiraannya'),
+   note:`Perkiraan kalau belanjamu tetap ±${mlK(Math.round(f.rate/500)*500)} per hari.${now>0&&out&&f.cut?` Kurangi ±${mlK(f.cut)} per hari supaya cukup.`:''}`,
+   ctl:`<div class="mlhz" role="group" aria-label="Jarak perkiraan">${H.map(([n,l])=>`<button type="button" data-act="ml-h" data-n="${n}" aria-pressed="${hz===n}">${l}</button>`).join('')}</div>`};
+ },
+ habit(){
+  const h=ML.habit(),n=ML.data().filter(t=>t.at&&['warung','masak','kopi','delivery'].includes(t.type)).length;
+  const when=ML.HBL[ML.hb(new Date(Date.now()).getHours())],cap=`Tebakan kebiasaan · ${when} ini`;
+  if(n<8)return mlNeed(cap,n,8,'Catatan makan dan jajan yang dihitung.');
+  const vis=ML.habit(true).slice(0,4).map(([k,p],i)=>`<div class="mlpr${i?'':' lead'}"><div><span>${TYPES[k].label}</span><b>${Math.round(p*100)}%</b></div><i><u style="width:${Math.round(p*100)}%"></u></i></div>`).join('');
+  return {cap,h:h?`Kemungkinan besar: ${TYPES[h.type].label.toLowerCase()}`:'Belum cukup yakin untuk menebak',vis,note:`Naive Bayes dari jam dan hari, ${n} catatan.`,
+   ctl:h?`<button type="button" class="btn primary full" data-act="habit-add" data-type="${h.type}" data-amt="${h.amount}">Catat ${TYPES[h.type].label.toLowerCase()} ±${mlK(h.amount)}</button>`:''};
+ },
+ hari(c){
+  const cap='Belanja per hari',B=[[],[],[],[],[],[],[]];let n=0;
+  for(let d=1;d<state.day;d++){if(pausedDay(d)||(state.free||[]).includes(d))continue;B[dateOf(d).getDay()].push(sum(c.txs.filter(t=>t.day===d&&!NOD(t))));n++;}
+  if(n<7||!B.some(a=>sum(a)>0))return mlNeed(cap,c.txs.length?Math.min(n,6):0,7,'Butuh seminggu catatan.');
+  const av=B.map(a=>a.length?sum(a)/a.length:0),mx=Math.max(...av),top=av.indexOf(mx);let g='';
+  [1,2,3,4,5,6,0].forEach((w,i)=>{const h=Math.max(3,av[w]/mx*125),x=6+i*42,t=w===top;
+   g+=`<rect x="${x}" y="${150-h}" width="30" height="${h}" rx="7" fill="${t?'#E7FE25':'#FDFDFD'}" fill-opacity="${t?1:.2}"/>`+mlTx(x+15,168,WDN[w].slice(0,3),'middle')+(t?mlTx(x+15,150-h-7,mlK(Math.round(mx/500)*500),'middle',1):'');});
+  return {cap,h:`Paling boros hari ${WDN[top]}`,vis:mlSvg(g,'Rata-rata belanja per hari'),note:`Rata-rata dari ${n} hari.${n<14?' Datanya masih sedikit, anggap gambaran awal.':''}`};
+ },
+ janggal(c){
+  const cap='Nominal janggal',by={};ML.data().forEach(t=>{if(t.amount>0)by[t.type]=(by[t.type]||0)+1;});
+  const top=Object.keys(by).sort((a,b)=>by[b]-by[a])[0],n=top?by[top]:0;
+  if(n<8)return mlNeed(cap,n,8,'Butuh 8 catatan dari jenis yang sama.');
+  const odd=c.txs.filter(t=>t.amount>0&&ML.anomaly(t.type,t.amount)),o=odd[odd.length-1],type=o?o.type:top;
+  const A=ML.data().filter(t=>t.type===type&&t.amount>0).map(t=>t.amount).sort((a,b)=>a-b),q=p=>A[Math.floor((A.length-1)*p)],q1=q(.25),q3=q(.75);
+  const mx=Math.max(q3,o?o.amount:A[A.length-1])*1.12,x=v=>8+v/mx*280,w=Math.max(30,x(q3)-x(q1)),mid=(x(q1)+x(q3))/2;
+  let g=`<line x1="8" x2="288" y1="90" y2="90" class="ax" stroke-width="2"/><rect x="${mid-w/2}" y="79" width="${w}" height="22" rx="11" fill="#FDFDFD" fill-opacity=".35"/>`+mlTx(Math.min(232,Math.max(64,mid)),124,`Biasanya ${mlK(q1)}–${mlK(q3)}`,'middle');
+  if(o)g+=`<circle cx="${x(o.amount)}" cy="90" r="10" fill="#E7FE25"/>`+mlTx(288,62,'Janggal '+mlK(o.amount),'end',1);
+  return {cap:`${cap} · ${TYPES[type].label.toLowerCase()}`,h:o?`${odd.length} catatan jauh dari biasanya`:'Tidak ada yang janggal',vis:mlSvg(g,'Rentang nominal'),note:`${o?dayName(o.day)+'. ':''}Metode statistik IQR.`};
+ },
+ kategori(){
+  const cap='Tebak kategori',T=ML.data().filter(t=>(t.type==='lain'||t.type==='tagihan')&&t.cat&&t.note);
+  if(T.length<5)return mlNeed(cap,T.length,5,'Dari catatan tagihan atau lainnya yang berkategori.');
+  const two=new Set(T.map(t=>t.cat)).size>1;
+  return {cap,h:two?'Aktif saat kamu mencatat':'Butuh 2 kategori berbeda',vis:mlDots(5,5),note:'Naive Bayes dari kata di catatanmu.'};
+ },
+ catatan(c){
+  const P=polaRules(c);
+  return {cap:'Catatan kebiasaan',h:P.length?`${Math.min(4,P.length)} hal perlu kamu tahu`:'Belum ada pola',
+   vis:P.length?P.slice(0,4).map(([t,x])=>`<div class="pola"><span class="pill ${t} sm" style="margin-top:2px">${{r:'Boros',y:'Awas',g:'Bagus',n:'Info'}[t]}</span><span>${x}</span></div>`).join(''):'<p class="muted">Catat beberapa hari dulu.</p>',note:'Aturan hitung biasa, bukan model.'};
+ }
+};
+function viewML(){
+ const k=ML_VIEWS[state.mlView]?state.mlView:'saldo',v=ML_VIEWS[k](calc());
+ return `<header class="top"><div class="col"><span class="eyebrow">Belajar dari catatanmu, di HP</span><h1>Pola pintar</h1></div></header>
+ ${histTabs()}
+ <section class="card mlpanel" aria-live="polite"><span class="hint">${v.cap}</span><h2>${v.h}</h2><div class="mlvis">${v.vis}</div><p class="hint">${v.note}</p>${v.ctl||''}</section>
+ <div class="mltabs" role="group" aria-label="Jenis pola">${[['saldo','Saldo'],['habit','Kebiasaan'],['hari','Per hari'],['janggal','Janggal'],['kategori','Kategori'],['catatan','Catatan']].map(([id,l])=>`<button type="button" data-act="ml-view" data-v="${id}" aria-pressed="${k===id}">${l}</button>`).join('')}</div>`;
+}
 function viewHist(){
  if(state.histTab==='all')return viewPeriods();
+ if(state.histTab==='ml')return viewML();
  const c=calc(), txs=c.txs, total=sum(txs);
  const budget=c.budget, elapsed=state.day/CY.L;
  const avg=total/state.day, left=budget-total;
@@ -1941,24 +2061,12 @@ function viewHist(){
  else if(avg>0){const endDay=state.day+Math.floor(left/avg);pred=endDay<CY.L?`Laju rata-rata ${rp(avg)} per hari. Dengan laju ini saldo operasional habis tanggal <b>${endDay}</b>.`:`Laju rata-rata ${rp(avg)} per hari. Dengan laju ini saldo operasional cukup sampai uang masuk berikutnya.`;}
  else pred='Belum ada catatan.';
  const usedPct=Math.round(total/budget*100), timePct=Math.round(elapsed*100);
- // pola
- const pola=[];
- const w1=sum(txs.filter(t=>t.day<=7)), fair=7/CY.L;
- if(state.day>7&&w1/budget>fair*1.15)pola.push(['r',`Minggu pertama menghabiskan <b>${Math.round(w1/budget*100)}%</b> anggaran. Jatah wajar sekitar ${Math.round(fair*100)}%.`]);
- const kopi=txs.filter(t=>t.type==='kopi');
- if(kopi.length&&sum(kopi)/budget>0.08)pola.push(['y',`Kopi dan jajan muncul <b>${kopi.length} kali</b>, total ${rp(sum(kopi))} (${Math.round(sum(kopi)/budget*100)}% anggaran).`]);
- const thr=budget/CY.L*1.5; const byDay={},byDayN={};txs.forEach(t=>{byDay[t.day]=(byDay[t.day]||0)+t.amount;if(!NOD(t))byDayN[t.day]=(byDayN[t.day]||0)+t.amount;});
- const high=Object.keys(byDayN).filter(d=>byDayN[d]>thr&&!txs.some(t=>t.day==d&&t.type==='lain'&&t.amount>=20000)).sort((a,b)=>byDayN[b]-byDayN[a]);
- if(high.length)pola.push(['y',`<b>${high.length} hari</b> melewati ${rp(r500(thr))}. Paling boros: ${dayName(+high[0])} (${rp(byDayN[high[0]])}).`]);
- const lain=txs.filter(t=>t.type==='lain');
- if(lain.length)pola.push(['n',`Pengeluaran di luar rekomendasi: <b>${rp(sum(lain))}</b> (${lain.length} catatan), sudah memotong saldo.`]);
- const last10=txs.filter(t=>t.day>state.day-10), mk=last10.filter(t=>t.type==='masak').length, meals=last10.filter(t=>TYPES[t.type].meal).length;
- if(mk>=3){const w=eff('warung'),ms=r500((cookList()[0].min+cookList()[0].max)/2);pola.push(['g',`10 hari terakhir kamu masak <b>${mk} dari ${meals}</b> kali makan. Hemat sekitar <b>${rp(mk*Math.max(0,w.med-ms))}</b> dibanding beli.`]);}
  // kategori
  const cats=Object.keys(TYPES).map(k=>({k,v:sum(txs.filter(t=>t.type===k))})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
  // ringkasan
  const wk=txs.filter(t=>t.day>state.day-7), wkSum=sum(wk), wkAvg=wkSum/Math.min(7,state.day), flat=budget/CY.L;
  // grup hari
+ const byDay={};txs.forEach(t=>{byDay[t.day]=(byDay[t.day]||0)+t.amount;});
  const days=[...new Set(txs.map(t=>t.day))].sort((a,b)=>b-a);
  const groups=days.map(d=>{const items=txs.filter(t=>t.day===d).slice().reverse();
   return `<div class="daygroup"><div class="dayhead"><h3>${dayName(d)}</h3><span class="tot">${rp(byDay[d])}</span></div>${items.map(txRow).join('')}</div>`;}).join('');
@@ -1970,9 +2078,6 @@ function viewHist(){
  <div class="tiles"><section class="card"><span class="eyebrow">Terpakai</span><span class="mid2">${rp(total)}</span><div class="mini" aria-hidden="true">${last7.map((v,i)=>`<i class="${i===last7.length-1?'on':''}" style="height:${Math.max(8,v/mx7*100)}%"></i>`).join('')}</div></section>
   <section class="card"><span class="eyebrow">Laju</span><div class="col" style="gap:10px"><div class="col" style="gap:4px"><span class="hint">Anggaran ${usedPct}%</span><div class="pbar"><i class="${fast?'bad':''}" style="width:${Math.min(100,usedPct)}%"></i></div></div><div class="col" style="gap:4px"><span class="hint">Waktu ${timePct}%</span><div class="pbar"><i style="width:${timePct}%;background:var(--line-strong)"></i></div></div></div></section></div>
  <section class="card"><div class="row"><span class="eyebrow">Sisa untuk dibelanjakan</span><span class="pill ${left<=0?'r':fast?'y':'g'} sm">${left<=0?'Habis':fast?'Lebih cepat dari waktu':'Sesuai laju'}</span></div><span class="bal-big">${rp(Math.max(0,left))}</span><p class="muted">${pred}</p></section>
- <section class="card"><h3 style="font-size:17px">Pola yang terdeteksi</h3>
-  ${pola.length?pola.slice(0,5).map(([t,x])=>`<div class="pola"><span class="pill ${t} sm" style="margin-top:2px">${{r:'Boros',y:'Awas',g:'Bagus',n:'Info'}[t]}</span><span>${x}</span></div>`).join(''):'<p class="muted">Belum ada pola. Catat beberapa hari dulu.</p>'}</section>
- ${mlCard(c)}
  <section class="card"><div class="row"><h3 style="font-size:17px">Semua catatan</h3><span class="pill b sm">${txs.some(t=>t.id<1000)?'Data contoh':'Data kamu'}</span></div><input type="text" id="hist-q" placeholder="Cari catatan, kategori, atau nominal" value="${esc(state.histQ||'')}" aria-label="Cari catatan" autocomplete="off"><div id="hist-list">${histGroupsHTML()}</div></section>`;
 }
 
@@ -2146,11 +2251,11 @@ function renderSheet(){
  }else if(sh.mode==='ing'){
   const g=sh.ing;
   inner=`<div class="sheet-head"><h2>${sh.isNew?'Tambah bahan':'Ubah bahan'}</h2><button type="button" class="xbtn" data-act="close" aria-label="Tutup">${ic('x')}</button></div>
-  <div class="field"><label for="ing-n" class="lab">Nama bahan</label><input type="text" id="ing-n" value="${esc(g.n)}" placeholder="mis. Ayam fillet" autocomplete="off"></div>
-  <div class="field"><label for="ing-u" class="lab">Satuan beli</label><input type="text" id="ing-u" value="${esc(g.u)}" placeholder="mis. butir, bungkus, ikat" autocomplete="off"></div>
-  <div class="field"><span class="lab">Harga per satuan</span><div class="amtbox"><span>Rp</span><input id="ing-p" inputmode="numeric" autocomplete="off" value="${num(g.p)}" aria-label="Harga per satuan"></div></div>
-  <div class="adj"><button type="button" data-act="ing-adj" data-d="-1000">−1rb</button><button type="button" data-act="ing-adj" data-d="-500">−500</button><button type="button" data-act="ing-adj" data-d="500">+500</button><button type="button" data-act="ing-adj" data-d="1000">+1rb</button></div>
-  <div class="field"><span class="lab">Dipakai di menu</span><span class="hint">Pilih menu yang memakai bahan ini, lalu atur jumlah untuk sekali makan.</span><div id="ing-uses"></div></div>
+  <div class="ing-two"><div class="field"><label for="ing-n" class="lab">Nama bahan</label><input type="text" id="ing-n" value="${esc(g.n)}" placeholder="mis. Ayam fillet" autocomplete="off"></div>
+  <div class="field"><label for="ing-u" class="lab">Satuan beli</label><input type="text" id="ing-u" value="${esc(g.u)}" placeholder="mis. butir" autocomplete="off"></div></div>
+  <div class="field"><span class="lab">Harga per satuan</span><div class="amtbox"><span>Rp</span><input id="ing-p" inputmode="numeric" autocomplete="off" value="${num(g.p)}" aria-label="Harga per satuan"></div>
+  <div class="adj"><button type="button" data-act="ing-adj" data-d="-1000">−1rb</button><button type="button" data-act="ing-adj" data-d="-500">−500</button><button type="button" data-act="ing-adj" data-d="500">+500</button><button type="button" data-act="ing-adj" data-d="1000">+1rb</button></div></div>
+  <div class="field"><span class="lab">Dipakai di menu</span><span class="hint">Ketuk menu yang memakai bahan ini.</span><div id="ing-uses"></div></div>
   <button type="button" class="btn primary full" id="ing-save" data-act="save-ing"></button>`;
  }else if(sh.mode==='shop'){
   inner=`<div class="sheet-head"><h2>Catat belanja</h2><button type="button" class="xbtn" data-act="close" aria-label="Tutup">${ic('x')}</button></div>
@@ -2220,7 +2325,7 @@ function renderSheet(){
   <button type="button" class="btn primary full" id="em-save" data-act="save-emerg" disabled>Pakai dana darurat</button>`;
  }
  const _ps=root.querySelector('.sheet'),_st=_ps?_ps.scrollTop:0,_an=SHEET_NEW;SHEET_NEW=false;
- root.innerHTML=`<div class="scrim${_an?' anim':''}" data-act="scrim"><div class="sheet${sh.mode==='add'?' add':''}" role="dialog" aria-modal="true">${inner}</div></div>`;
+ root.innerHTML=`<div class="scrim${_an?' anim':''}" data-act="scrim"><div class="sheet${sh.mode==='add'?' add':sh.mode==='ing'?' ingf':''}" role="dialog" aria-modal="true">${inner}</div></div>`;
  if(!_an&&_st){const ns=root.querySelector('.sheet');if(ns)ns.scrollTop=_st;}
  if(sh.mode==='add')updateAddUI();
  if(sh.mode==='emerg')updateEmergUI();
@@ -2271,10 +2376,9 @@ function updateAddUI(){
 function updateIngUI(){
  const sh=state.sheet;if(!sh||sh.mode!=='ing')return;
  const g=sh.ing;
- $('#ing-uses').innerHTML=RECIPES.map((r,i)=>{
-  const q=g.uses[r.n],on=q!==undefined;
-  return `<div class="ing-use"><button type="button" class="chip" data-act="ing-use" data-r="${i}" aria-pressed="${on}">${esc(r.n)}</button>${on?`<div class="stepper"><button type="button" data-act="ing-q" data-r="${i}" data-d="-1" aria-label="Kurangi">−</button><output>${fmtQty(q)} ${esc(g.u||'')}</output><button type="button" data-act="ing-q" data-r="${i}" data-d="1" aria-label="Tambah">+</button></div>`:''}</div>`;
- }).join('');
+ const on=r=>g.uses[r.n]!==undefined;
+ $('#ing-uses').innerHTML=`<div class="ing-grid">${RECIPES.map((r,i)=>`<button type="button" class="chip" data-act="ing-use" data-r="${i}" aria-pressed="${on(r)}">${esc(r.n)}</button>`).join('')}</div>`+
+  RECIPES.map((r,i)=>on(r)?`<div class="ing-use"><span>${esc(r.n)}<small>sekali makan</small></span><div class="stepper"><button type="button" data-act="ing-q" data-r="${i}" data-d="-1" aria-label="Kurangi ${esc(r.n)}">−</button><output>${fmtQty(g.uses[r.n])} ${esc(g.u||'')}</output><button type="button" data-act="ing-q" data-r="${i}" data-d="1" aria-label="Tambah ${esc(r.n)}">+</button></div></div>`:'').join('');
  const ok=g.n.trim().length>0&&g.u.trim().length>0&&g.p>0;
  const b=$('#ing-save');b.textContent=sh.isNew?'Tambah bahan':'Simpan perubahan';b.disabled=!ok;
 }
@@ -2515,6 +2619,8 @@ document.addEventListener('click',e=>{
  else if(a==='wal'){state.sheet.w=b.dataset.k;document.querySelectorAll('[data-act="wal"]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.k===state.sheet.w)));}
  else if(a==='export-csv')saveFile(fileStem()+'.csv',buildCSV(),'text/csv');
  else if(a==='export-pdf')saveFile(fileStem()+'.pdf',makePDF(reportLines()),'application/pdf');
+ else if(a==='ml-view'){state.mlView=b.dataset.v;render();}
+ else if(a==='ml-h'){state.mlH=+b.dataset.n;render();}
  else if(a==='hist-tab'){state.histTab=b.dataset.v;render();window.scrollTo(0,0);}
  else if(a==='open-period')openSheet({mode:'period',key:b.dataset.k});
  else if(a==='open-report'){if(state.reportPending)openSheet({mode:'report'});}

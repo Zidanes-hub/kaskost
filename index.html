@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#161616"><link rel="apple-touch-icon" href="/apple-touch-icon.png"></head><body>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' width='64' height='64' aria-hidden='true'%3E%3Crect width='64' height='64' rx='18' fill='%23E7FE25'/%3E%3Cpath class='kk-roof' pathLength='1' d='M13 31L32 15l19 16M18 29v20h28V29' fill='none' stroke='%23013F32' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cg class='kk-coin'%3E%3Ccircle cx='32' cy='38' r='7.5' fill='%23013F32'/%3E%3Cpath d='M32 34.5v7' stroke='%23E7FE25' stroke-width='2.6' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E">
 <title>KasKost</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -2171,7 +2171,8 @@ const SETCATS=[
 function viewSet(){
  const c=SETCATS.find(x=>x[0]===state.setCat);
  if(c)return `<header class="top set-top"><button type="button" class="xbtn" data-act="set-back" aria-label="Kembali">${ic('back')}</button><h1>${c[1]}</h1></header>${c[4]()}`;
- return `<header class="top"><div class="col"><h1>Atur</h1></div></header>
+ return `<header class="top"><div class="col"><h1>Atur</h1></div>${standalone()?'':'<button type="button" class="btn sm" data-act="pasang">Pasang aplikasi</button>'}</header>
+ ${state.pasangHint&&!standalone()?'<p class="hint">Di Chrome: ketuk menu ⋮ di kanan atas, lalu pilih "Tambahkan ke layar utama" atau "Instal aplikasi".</p>':''}
  <nav class="card set-menu" aria-label="Kategori pengaturan">${SETCATS.map(x=>`<button type="button" class="set-row" data-act="set-open" data-k="${x[0]}">${ic(x[3])}<span><b>${x[1]}</b><small>${x[2]}</small></span><i aria-hidden="true">›</i></button>`).join('')}</nav>
  <div id="sync" class="sync ${syncCls()}" role="status">${syncText()}</div>`;
 }
@@ -2428,6 +2429,7 @@ document.addEventListener('click',e=>{
  const a=b.dataset.act;
  if(a==='scrim'){if(e.target===b)closeSheet();return;}
  if(a==='nav'&&b.dataset.tab){state.histTab=b.dataset.tab;state.mlView='saldo';}
+ if(a==='pasang'){if(installEv){const ev=installEv;installEv=null;ev.prompt();}else{state.pasangHint=!state.pasangHint;render();}return;}
  if(a==='home-more'){state.homeMore=!state.homeMore;render();return;}
  if(a==='next'){state.step=Math.min(2,state.step+1);render();window.scrollTo(0,0);}
  else if(a==='back'){state.step=Math.max(0,state.step-1);render();window.scrollTo(0,0);}
@@ -2792,7 +2794,18 @@ async function switchCycle(){
  clearTimeout(P.timer);P.timer=null;P.loaded=false;state.tx=[];state.extra=[];state.used=0;state.modes=[];state.xfer=[];state.nos=[];state.open={ew:0};state.carry=0;state.free=[];state.planned=[];
  try{if(await loadCycle()){render();touch();subCyc();}}catch(e){setSync('slow');}
 }
+/* pintasan ikon "Catat": buka lembar catat begitu aplikasi siap (setelah data dimuat dan PIN dibuka) */
+function shortcut(){
+ let u;try{u=new URL(location.href);}catch(e){return;}
+ if(u.searchParams.get('aksi')!=='catat')return;
+ let n=0;const t=setInterval(()=>{if(state.screen==='app'&&!state.locked&&!P.boot){clearInterval(t);u.searchParams.delete('aksi');try{history.replaceState(history.state,'',u.pathname+u.search+u.hash);}catch(e){}if(!state.sheet)openSheet({mode:'choose'});}else if(++n>240)clearInterval(t);},250);
+}
+let installEv=null;
+const standalone=()=>!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;});
+window.addEventListener('appinstalled',()=>{installEv=null;render();});
 async function initP(){
+ shortcut();
  try{await initP2();}finally{P.boot=false;render();}
  if(window.claude&&window.claude.use){window.claude.use('downloads').then(f=>{P.dl=f;}).catch(()=>{});}
 }

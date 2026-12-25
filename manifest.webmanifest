@@ -1,0 +1,54 @@
+{
+ "id": "/",
+ "name": "KasKost",
+ "short_name": "KasKost",
+ "description": "Catat pengeluaran dan atur uang anak kost",
+ "lang": "id",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#161616",
+ "theme_color": "#161616",
+ "icons": [
+  {
+   "src": "/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Catat pengeluaran",
+   "short_name": "Catat",
+   "url": "/?aksi=catat",
+   "icons": [
+    {
+     "src": "/icon-catat-96.png",
+     "sizes": "96x96",
+     "type": "image/png",
+     "purpose": "any"
+    },
+    {
+     "src": "/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png",
+     "purpose": "any"
+    }
+   ]
+  }
+ ]
+}

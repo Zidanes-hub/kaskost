@@ -737,6 +737,26 @@ button.mkrow{font:inherit;color:inherit}
 </style>
 
 
+<style>
+.kt{background:#013F32;color:#FDFDFD;border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.kt p{margin:0;font-size:13.5px;color:#C5D8D0}.kt p strong{color:#FDFDFD}
+.kt-top{display:flex;align-items:center;gap:8px}.kt-top .ico{color:#E7FE25}.kt-top h3{flex:1;font-size:17px;margin:0}.kt-top span{font-weight:800;font-size:17px}
+.kt-big{font-size:38px;font-weight:800;line-height:1.05;color:#E7FE25;font-variant-numeric:tabular-nums}
+.kt-bar{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}.kt-bar i{height:10px;background:rgba(253,253,253,.16)}.kt-bar i.on{background:#E7FE25}
+.kt-acts{display:flex;gap:8px}.kt-acts button{flex:1;min-height:46px;border-radius:4px;border:1.5px solid #FDFDFD;background:transparent;color:#FDFDFD;font:inherit;font-weight:700}
+.kt-acts button:disabled{opacity:.4}
+.kt-set{display:flex;flex-direction:column;gap:12px}.kt-head{gap:4px}.kt-head .kt-big{font-size:56px}
+.kt-seg{display:grid;grid-template-columns:repeat(5,1fr);border:1.5px solid rgba(253,253,253,.3);border-radius:6px;overflow:hidden}
+.kt-seg button{min-height:48px;border:0;border-left:1px solid rgba(253,253,253,.2);background:transparent;color:#FDFDFD;font:inherit;font-weight:800}
+.kt-seg button:first-child{border-left:0}.kt-seg button[aria-pressed="true"]{background:#E7FE25;color:#013F32}.kt-seg button:focus-visible{outline-offset:-4px}
+.kt-day{display:flex;flex-direction:column}.kt-day span{color:var(--muted);font-size:13px}.kt-day b{font-size:30px;font-variant-numeric:tabular-nums}
+.kt-dl{margin:0;display:flex;flex-direction:column}.kt-dl div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.kt-dl dt{color:var(--muted)}.kt-dl dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.kt-tb{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.kt-tb th,.kt-tb td{padding:9px 0 9px 8px;border-top:1px solid var(--line);text-align:right;white-space:nowrap;font-weight:400;color:var(--muted)}
+.kt-tb th:first-child{text-align:left;padding-left:0}.kt-tb tr:first-child>*{border-top:0;font-size:12px}.kt-tb td b{color:var(--fg)}
+</style>
+
 <div id="app" class="app"></div>
 <div id="nav-root"></div>
 <div id="sheet-root"></div>
@@ -1030,7 +1050,7 @@ const state={
  income:1000000,pct:20,used:0,kostLunas:true,payday:1,
  day:realDayOf(CY),stock:{},shopLog:[],ingConfirm:null,shopEdit:{skip:{},qty:{},extra:{}},pieMode:'jenis',pieSel:0,
  tx:buildSeed(),extra:[],bills:{},ob:false,sheet:null,
- hist:[],lastKey:null,goal:30,carry:0,histTab:'now',reportPending:null,reportShown:false,caps:{warung:0,masak:0,kopi:0,delivery:0,lain:0},freeAmt:40000,favs:[],free:[],planned:[],histQ:'',importPending:null,
+ hist:[],lastKey:null,goal:30,aim:0,carry:0,histTab:'now',reportPending:null,reportShown:false,caps:{warung:0,masak:0,kopi:0,delivery:0,lain:0},freeAmt:40000,favs:[],free:[],planned:[],histQ:'',importPending:null,
  modes:[],open:{ew:0},xfer:[],nos:[],debts:[],shopChecked:{},ideaOff:{},ai:null,lastW:'tunai',
  sec:{hide:false,pin:null},rem:{on:true,hour:21,shop:true},locked:false,pinBuf:'',lockUntil:0,tries:0
 };
@@ -1115,7 +1135,7 @@ function recommend(c){
  let tone,title,sub;
  if(c.R0<=0||L<cook.min){
   tone='r';title='Hari ini cukup yang paling murah';
-  sub=`Ruang tersisa ${rp(L)} per makan. Pilih ${cook.n} (±${rp(cook.min)}). Dana darurat tetap dikunci.`;
+  sub=`Ruang tersisa ${rp(L)} per makan. Pilih ${cook.n} (±${rp(cook.min)}). Tabungan tetap terkunci.`;
  }else if(wz==='g'){
   tone='g';title='Boleh beli di warung';
   sub=`Batas per makan ${rp(L)}. Masak tetap lebih hemat sekitar ${rp(Math.max(0,w.med-r500((cook.min+cook.max)/2)))}.`;
@@ -1218,24 +1238,18 @@ function pricesBlock(){
   ${e.learned?`<p class="hint">Yang dipakai aplikasi sekarang: ${rb(e.min)} sampai ${rb(e.max)} (tengah ${rb(e.med)}).</p>`:`<p class="hint">Dipakai sampai ada 5 catatan, lalu menyesuaikan sendiri.</p>`}</div>`;
  }).join('');
 }
+function lockNums(){const E=Math.round(incomeNow()*state.pct/100/1000)*1000,op=incomeNow()-E;return {E,op,day:Math.round(op/CY.L/100)*100};}
 function emergencyBlock(){
- const E=Math.round(incomeNow()*state.pct/100/1000)*1000, op=incomeNow()-E;
- return `<div class="field"><div class="row"><span class="em-pct-big"><span class="em-pct">${state.pct}</span>%</span>
-  <div class="chips" role="group" aria-label="Pilihan cepat">${[10,20,30,40].map(p=>`<button type="button" class="chip" data-act="preset" data-p="${p}" aria-pressed="${state.pct===p}">${p}%</button>`).join('')}</div></div>
-  <input type="range" class="em-slider" data-role="em" min="0" max="50" step="1" value="${state.pct}" aria-label="Persentase dana darurat">
-  <div class="em-table"><div><span class="eyebrow">Dikunci</span><span class="v em-locked">${rp(E)}</span></div>
-  <div><span class="eyebrow">Operasional</span><span class="v em-op">${rp(op)}</span></div>
-  <div><span class="eyebrow">Per hari</span><span class="v em-day">${rp(op/CY.L)}</span></div></div>
-  <div class="warnline em-warn" ${state.pct<10?'':'hidden'}>Dana darurat tipis. Boleh, tapi satu kejadian tak terduga bisa menghabiskannya.</div></div>`;
+ const n=lockNums();
+ return `<div class="kt-set"><div class="kt kt-head"><span>Disisihkan periode ini</span><b class="kt-big"><span class="em-pct">${state.pct}</span>%</b><strong><span class="em-locked">${rp(n.E)}</span> dikunci</strong></div>
+  <div class="kt-seg" role="group" aria-label="Persen disisihkan">${[10,20,30,40,50].map(p=>`<button type="button" data-act="preset" data-p="${p}" aria-pressed="${state.pct===p}">${p}%</button>`).join('')}</div>
+  <div class="kt-day"><span>Jatah per hari kalau dibagi rata</span><b class="em-day">${rp(n.day)}</b></div>
+  <dl class="kt-dl"><div><dt>Uang masuk</dt><dd>${rp(incomeNow())}</dd></div><div><dt>Bisa dipakai</dt><dd class="em-op">${rp(n.op)}</dd></div></dl></div>`;
 }
 function updateEmergencyUI(){
- const E=Math.round(incomeNow()*state.pct/100/1000)*1000, op=incomeNow()-E;
- document.querySelectorAll('.em-pct').forEach(e=>e.textContent=state.pct);
- document.querySelectorAll('.em-locked').forEach(e=>e.textContent=rp(E));
- document.querySelectorAll('.em-op').forEach(e=>e.textContent=rp(op));
- document.querySelectorAll('.em-day').forEach(e=>e.textContent=rp(op/CY.L));
- document.querySelectorAll('.em-warn').forEach(e=>e.hidden=state.pct>=10);
- document.querySelectorAll('.em-slider').forEach(e=>{if(+e.value!==state.pct)e.value=state.pct;});
+ const n=lockNums();
+ const put=(c,v)=>document.querySelectorAll(c).forEach(e=>e.textContent=v);
+ put('.em-pct',state.pct);put('.em-locked',rp(n.E));put('.em-op',rp(n.op));put('.em-day',rp(n.day));
  document.querySelectorAll('[data-act="preset"]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.p===state.pct)));
 }
 function moneyBlock(){
@@ -1250,13 +1264,13 @@ function moneyBlock(){
 /* ---------- onboarding ---------- */
 function viewOnboard(){
  const s=state.step;
- const titles=['Dapur dan alat masak','Kebiasaan makan dan harga sekitar','Uang bulanan dan dana darurat'];
- const subs=['Rekomendasi masak hanya memakai alat yang kamu punya.','Harga warung beda-beda, jadi isi rentangnya, bukan satu angka.','Dana darurat dikunci dulu. Sisanya dibagi rata per hari.'];
+ const titles=['Dapur dan alat masak','Kebiasaan makan dan harga sekitar','Uang bulanan dan Kunci Tabungan'];
+ const subs=['Rekomendasi masak hanya memakai alat yang kamu punya.','Harga warung beda-beda, jadi isi rentangnya, bukan satu angka.','Tabungan dikunci dulu. Sisanya dibagi rata per hari.'];
  let body='';
  if(s===0)body=`<div class="card">${toolsBlock()}</div>`;
  if(s===1)body=`<div class="card"><div class="field"><span class="lab">Makan berapa kali sehari?</span>${mealsBlock()}</div></div>
   <div class="card"><b>Rentang harga di sekitar kost</b><div>${pricesBlock()}</div></div>`;
- if(s===2)body=`<div class="card">${moneyBlock()}</div><div class="card"><b>Dana darurat</b>${emergencyBlock()}</div>`;
+ if(s===2)body=`<div class="card">${moneyBlock()}</div><div class="card"><b>Kunci Tabungan</b>${emergencyBlock()}</div>`;
  return `<div class="ob-top"><span class="eyebrow">KasKost · Langkah ${s+1} dari 3</span>
   <div class="dots" aria-hidden="true">${[0,1,2].map(i=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div>
   <h1>${titles[s]}</h1><p class="muted">${subs[s]}</p></div>${body}
@@ -1314,7 +1328,7 @@ function incomeCard(){
  const ex=state.extra.slice().sort((a,b)=>b.day-a.day||b.id-a.id),exS=sum(ex.map(x=>x.amount));
  const rows=ex.map(x=>`<div class="tx"><span class="av" style="--c:var(--c3)">${ic('plus','sm')}</span><div class="col"><span class="nm">${esc(x.note)}</span><span class="sub"><span>${dayName(x.day)}</span></span></div><span class="amt pos">+${rp(x.amount)}</span><button type="button" class="del" data-act="del-extra" data-id="${x.id}" aria-label="Hapus ${esc(x.note)}">${ic('x','sm')}</button></div>`).join('');
  return `<section class="card"><div class="row"><b>Uang masuk periode ini</b><span class="eyebrow">${rp(state.income+exS)}</span></div>
-  <p class="hint">Uang bulanan ${rp(state.income)}${ex.length?` + tambahan ${rp(exS)}`:''}. Uang tambahan ikut dibagi: ${state.pct}% masuk dana darurat, sisanya menambah jatah harian, dan rentang aman ikut menyesuaikan.</p>
+  <p class="hint">Uang bulanan ${rp(state.income)}${ex.length?` + tambahan ${rp(exS)}`:''}. Uang tambahan ikut dibagi: ${state.pct}% dikunci, sisanya menambah jatah harian, dan rentang aman ikut menyesuaikan.</p>
   ${rows}<button type="button" class="btn full" data-act="open-income">${ic('plus','sm')}Tambah uang tambahan</button></section>`;
 }
 function trackBill(name,amt,day,every){
@@ -1397,7 +1411,7 @@ function walletCard(){
  const col=k=>`<div class="col"><span class="eyebrow">${WAL[k]}</span><span class="v" style="${b[k]<0?'color:var(--bad)':''}">${M(b[k])}</span></div>`;
  return `<section class="card"><div class="row"><span class="eyebrow">Saldo per dompet</span><button type="button" class="btn sm" data-act="open-xfer">Pindah saldo</button></div>
   <div class="facts" style="border-top:0;padding-top:0">${col('tunai')}${col('ewallet')}</div>
-  <p class="hint">Hanya pencatatan posisi uang, tidak mengubah rentang aman. Total sudah termasuk dana darurat.</p></section>`;
+  <p class="hint">Hanya pencatatan posisi uang, tidak mengubah rentang aman. Total sudah termasuk tabungan terkunci.</p></section>`;
 }
 function walletSetCard(){
  return `<section class="card"><b>Saldo awal per dompet</b><p class="hint">Berapa dari uang bulanan ${rp(state.income)} yang ada di e-wallet saat periode mulai. Sisanya dianggap tunai.</p>
@@ -1693,7 +1707,7 @@ function reportLines(){
  push(shortDate(CY.start)+' sampai '+shortDate(dateOf(CY.L))+' ('+CY.L+' hari)');gap();
  push('Ringkasan',true);
  push('Uang masuk: '+rp(c.inc)+' (kiriman '+rp(state.income)+(c.inc>state.income?' + tambahan '+rp(c.inc-state.income):'')+')');
- push('Dana darurat dikunci: '+rp(c.locked)+' ('+state.pct+'%)');
+ push('Tabungan dikunci: '+rp(c.locked)+' ('+state.pct+'%)');
  push('Total pengeluaran: '+rp(spent));
  push('Saldo operasional: '+rp(c.saldo));gap();
  push('Per jenis',true);
@@ -1759,7 +1773,7 @@ function reportHTML(sm,prev){
  const cmp=prev&&prev.spent>0?(sm.spent<=prev.spent?`Lebih hemat ${Math.round((1-sm.spent/prev.spent)*100)}% dibanding periode sebelumnya.`:`Lebih boros ${Math.round((sm.spent/prev.spent-1)*100)}% dibanding periode sebelumnya.`):'';
  const row=(l,v)=>`<div class="row"><span>${l}</span><b class="num">${v}</b></div>`;
  return `<p class="muted">${shortDate(fromIso(sm.start))} sampai ${shortDate(new Date(fromIso(sm.end).getTime()-864e5))} · ${sm.L} hari</p>
-  <div class="list">${row('Uang masuk',rp(sm.income)+(sm.extra?' (termasuk tambahan '+rp(sm.extra)+')':''))}${row('Dikeluarkan',rp(sm.spent))}${row('Dana darurat tersisa',rp(sm.locked))}${row('Sisa operasional',rp(sm.leftover))}${row('Tabungan',rp(sm.saved)+' ('+Math.round(sm.rate*100)+'%)')}</div>
+  <div class="list">${row('Uang masuk',rp(sm.income)+(sm.extra?' (termasuk tambahan '+rp(sm.extra)+')':''))}${row('Dikeluarkan',rp(sm.spent))}${row('Tabungan terkunci',rp(sm.locked))}${row('Sisa operasional',rp(sm.leftover))}${row('Tabungan',rp(sm.saved)+' ('+Math.round(sm.rate*100)+'%)')}</div>
   <div class="row"><span class="muted">Target tabungan ${state.goal}%</span><span class="pill ${gp[0]}">${gp[1]}</span></div>
   ${types.length?`<div class="list"><span class="eyebrow">Ke mana uangnya pergi</span>${types.map(k=>row(TYPES[k]?TYPES[k].label:k,rp(sm.byType[k]))).join('')}</div>`:''}
   ${sm.meals?`<p class="muted">Masak sendiri ${sm.cook} dari ${sm.meals} kali makan.</p>`:''}
@@ -1784,13 +1798,14 @@ function viewPeriods(){
    <p class="muted">Perkiraan tabungan akhir periode kalau laju sekarang berlanjut (target ${state.goal}%). Pengeluaran sejauh ini ${rp(pr.spent)}, perkiraan akhir ${rp(pr.proj)}.</p>
    <div class="mini" aria-hidden="true">${bars.map((v,i)=>`<i class="${i===bars.length-1?'on':''}" style="height:${Math.max(8,v/mx*100)}%"></i>`).join('')}</div>
    <span class="hint">Batang: pengeluaran tiap periode, paling kanan perkiraan periode ini.</span></section>
-  <section class="card"><span class="eyebrow">Terkumpul</span><div class="facts" style="border-top:0;padding-top:0"><div class="col"><span class="eyebrow">Tabungan periode lalu</span><span class="v">${rp(totalSaved)}</span></div><div class="col"><span class="eyebrow">Dana darurat total</span><span class="v">${rp(fund)}</span></div></div>
-   <p class="hint">Dana darurat total sudah termasuk bagian periode ini yang masih dikunci.</p></section>
+  <section class="card"><span class="eyebrow">Terkumpul</span><div class="facts" style="border-top:0;padding-top:0"><div class="col"><span class="eyebrow">Tabungan periode lalu</span><span class="v">${rp(totalSaved)}</span></div><div class="col"><span class="eyebrow">Kunci Tabungan</span><span class="v">${rp(fund)}</span></div></div>
+   <p class="hint">Kunci Tabungan sudah termasuk bagian periode ini yang masih terkunci.</p></section>
   <section class="card"><h3 style="font-size:17px">Periode yang sudah selesai</h3>${rows?`<div class="list">${rows}</div>`:'<p class="muted">Belum ada. Laporan pertama muncul saat periode ini berakhir.</p>'}</section>`;
 }
 function targetCard(){
- return `<section class="card"><b>Target tabungan</b><p class="hint">Tabungan = uang masuk dikurangi pengeluaran. Targetmu 30–40% per periode.</p>
-  <div class="field"><span class="lab">Target per periode</span>${stepper('goal',state.goal,5,10,60,v=>v+'%')}</div></section>`;
+ return `<section class="card"><b>Target</b><p class="hint">Atur seberapa hemat tiap periode, dan sampai berapa Kunci Tabungan mau diisi.</p>
+  <div class="field"><span class="lab">Hemat per periode (dari uang masuk)</span>${stepper('goal',state.goal,5,10,60,v=>v+'%')}</div>
+  <div class="field"><span class="lab">Isi Kunci Tabungan sampai</span>${stepper('aim',state.aim,100000,0,20000000,v=>v?rp(v):'Belum dipasang')}</div></section>`;
 }
 /* ---------- tutup periode dan hari berganti ---------- */
 async function closeOld(){
@@ -1869,6 +1884,18 @@ function recoCard(c){
   <div class="list">${cooks.map(k=>`<button type="button" class="rec" data-act="add" data-type="masak" data-amt="${r500((k.min+k.max)/2)}" data-note="${esc(k.n)}">
    <span class="nm">${esc(k.n)}</span><span class="cost">${rb(k.min)}–${rb(k.max)}</span><span class="meta">${k.t} menit · ${k.alat}${k.note?' · '+esc(k.note):''}</span></button>`).join('')}</div></section>`;
 }
+const lockFund=c=>sum(state.hist.map(h=>h.locked))+c.locked;
+function lockStreak(){let n=0;for(let i=state.hist.length-1;i>=0;i--){const h=state.hist[i];if(h.used||!(h.locked>0))break;n++;}return n;}
+function lockCard(c){
+ const M=v=>state.sec.hide?'•••':rp(v),fund=lockFund(c),aim=state.aim,n=lockStreak();
+ const full=aim?Math.min(10,Math.floor(fund/aim*10)):0;
+ const note=state.used>0?`Sudah dibuka ${M(state.used)} periode ini.`:n?`${n} periode sebelumnya tidak dibuka.`:'';
+ return `<section class="kt" aria-label="Kunci Tabungan"><div class="kt-top">${ic('lock','sm')}<h3>Kunci Tabungan</h3><span>${state.pct}%</span></div>
+  <b class="kt-big">${M(c.locked)}</b>
+  ${aim?`<div class="kt-bar" aria-hidden="true">${Array.from({length:10},(_,i)=>`<i class="${i<full?'on':''}"></i>`).join('')}</div><p>Terkumpul <strong>${M(fund)}</strong> dari target ${M(aim)}</p>`:`<p>Terkumpul <strong>${M(fund)}</strong></p>`}
+  ${note?`<p>${note}</p>`:''}
+  <div class="kt-acts">${aim?'':'<button type="button" data-act="aim-open">Pasang target</button>'}<button type="button" data-act="open-emerg" ${c.locked<10000?'disabled':''}>Buka kunci</button></div></section>`;
+}
 function viewHome(){
  const c=calc(),hide=state.sec.hide;
  const plan=buildPlan(c),sh=shopState(plan),week=weekStrip(sh,plan.days.length?plan.days[plan.days.length-1].d:state.day);
@@ -1884,11 +1911,11 @@ function viewHome(){
   <span class="bal-big" style="${c.saldo<0?'color:var(--bad)':''}">${M(c.saldo)}</span>
   <span class="hint">Aman hari ini <b style="color:#E7FE25">${range}</b> · terpakai ${hide?'•••':rb(c.T)}</span>
   <div class="actions"><button type="button" class="act" data-act="open-choose"><span class="circ">${ic('plus')}</span>Catat</button><button type="button" class="act" data-act="nav" data-k="plan"><span class="circ">${ic('bag')}</span>Belanja</button><button type="button" class="act" data-act="open-bill"><span class="circ">${ic('list')}</span>Tagihan</button></div></section></div>
+ ${lockCard(c)}
  ${planHome()}${capHome()}
  ${menuSlide(c)}
  <button type="button" class="card mkrow" data-act="nav" data-k="hist" data-tab="ml"><span class="mkic">${ic('spark','sm')}</span><span class="col"><b>${mlT}</b><span class="hint">Lihat Pola pintar</span></span><span class="mkgo">›</span></button>
  <section class="card"><div class="row"><h3 style="font-size:17px">Catatan hari ini</h3><span class="hint">${M(c.T)}</span></div><div>${todays.length?todays.map(txRow).join(''):'<p class="muted">Belum ada. Ketuk Catat.</p>'}</div></section>
- <div class="card mkrow"><span class="mkic">${ic('lock','sm')}</span><span class="col"><span class="hint">Dana darurat · dikunci</span><b>${M(c.locked)}</b></span><button type="button" class="btn sm" data-act="open-emerg">Pakai dana</button></div>
  <button type="button" class="card mkrow" data-act="home-more" aria-expanded="${more}"><span class="mkic">${ic('wallet','sm')}</span><span class="col"><b>Dompet, tagihan, dan utang</b><span class="hint">${more?'Ketuk untuk menutup':'Ketuk untuk membuka'}</span></span><span class="mkgo">${more?'‹':'›'}</span></button>
  ${more?`${walletCard()}${billsCard()}${debtCard()}<p class="hint">Anggaran periode ini ${M(c.budget)}${c.inc>state.income?`, termasuk uang tambahan ${M(c.inc-state.income)}`:''}${state.carry?`, termasuk sisa periode lalu ${M(state.carry)}`:''}.</p>`:''}
 
@@ -2076,7 +2103,7 @@ function viewHist(){
  const budget=c.budget, elapsed=state.day/CY.L;
  const avg=total/state.day, left=budget-total;
  let pred;
- if(left<=0)pred=`Saldo operasional sudah habis. Dana darurat ${rp(c.locked)} tetap dikunci.`;
+ if(left<=0)pred=`Saldo operasional sudah habis. Tabungan ${rp(c.locked)} tetap terkunci.`;
  else if(avg>0){const endDay=state.day+Math.floor(left/avg);pred=endDay<CY.L?`Laju rata-rata ${rp(avg)} per hari. Dengan laju ini saldo operasional habis tanggal <b>${endDay}</b>.`:`Laju rata-rata ${rp(avg)} per hari. Dengan laju ini saldo operasional cukup sampai uang masuk berikutnya.`;}
  else pred='Belum ada catatan.';
  const usedPct=Math.round(total/budget*100), timePct=Math.round(elapsed*100);
@@ -2189,7 +2216,7 @@ const card=h=>`<section class="card">${h}</section>`;
 const SETCATS=[
  ['akun','Akun','Profil dan keluar','user',()=>acctCard()],
  ['uang','Uang dan dompet','Pemasukan, tagihan, dompet','wallet',()=>incomeCard()+walletSetCard()+card(moneyBlock())],
- ['target','Dana darurat dan target','Persentase dan tabungan','shield',()=>card('<b>Dana darurat bulan ini</b><p class="hint">Bulan depan bisa diganti lagi.</p>'+emergencyBlock())+targetCard()],
+ ['target','Kunci Tabungan','Persen dan target','shield',()=>card(emergencyBlock())+targetCard()],
  ['batas','Batas dan rencana','Mode, batas, hari bebas','list',()=>modeCard()+capsCard()+freeCard()+planCard()],
  ['makan','Makan dan masak','Jadwal, harga, alat','pot',()=>card('<div class="field"><span class="lab">Makan berapa kali sehari?</span>'+mealsBlock()+'</div>')+card('<b>Rentang harga di sekitar kost</b><div>'+pricesBlock()+'</div>')+card('<b>Alat masak</b>'+toolsBlock())],
  ['favorit','Favorit','Catatan yang sering dipakai','star',()=>favCard()||card('<p class="muted">Belum ada favorit. Simpan lewat tombol bintang saat mencatat.</p>')],
@@ -2339,11 +2366,14 @@ function renderSheet(){
   ${reportHTML(sm,prev)}
   ${pend?`${sm.leftover>0?`<div class="field"><span class="lab">Sisa operasional ${rp(sm.leftover)}, mau diapakan?</span><div class="chips" role="group"><button type="button" class="chip" data-act="report-choice" data-v="carry" aria-pressed="${ch==='carry'}">Bawa ke periode baru</button><button type="button" class="chip" data-act="report-choice" data-v="save" aria-pressed="${ch==='save'}">Tabung saja</button></div><span class="hint">Dibawa: menambah anggaran periode baru. Ditabung: dihitung sebagai tabungan dan tidak bisa dibelanjakan.</span></div>`:'<p class="hint">Tidak ada sisa operasional yang dibawa.</p>'}<button type="button" class="btn primary full" data-act="confirm-report">Mulai periode baru</button>`:(ch?`<p class="hint">Sisa periode ini ${ch==='carry'?'dibawa ke periode berikutnya':'ditabung'}.</p>`:'')}`;
  }else if(sh.mode==='emerg'){
-  inner=`<div class="sheet-head"><h2>Pakai dana darurat</h2><button type="button" class="xbtn" data-act="close" aria-label="Tutup">${ic('x')}</button></div>
-  <p class="muted">Tersedia ${rp(calc().locked)}. Dana ini dikunci supaya tidak habis tanpa alasan, jadi tulis dulu untuk apa.</p>
-  <div class="field"><span class="lab">Berapa?</span><div id="em-step"></div></div>
-  <div class="field"><label for="reason" class="lab">Alasan</label><input type="text" id="reason" placeholder="mis. obat, tugas kuliah mendadak" value="${esc(sh.reason||'')}"></div>
-  <button type="button" class="btn primary full" id="em-save" data-act="save-emerg" disabled>Pakai dana darurat</button>`;
+  inner=`<div class="sheet-head"><h2>Buka kunci tabungan</h2><button type="button" class="xbtn" data-act="close" aria-label="Tutup">${ic('x')}</button></div>
+  <div class="field"><span class="lab">Ambil berapa? Tersedia ${rp(calc().locked)}</span><div id="em-step"></div></div>
+  <table class="kt-tb" id="em-impact" aria-live="polite"></table>
+  <div class="field"><label for="reason" class="lab">Untuk apa? Wajib diisi</label>
+  <div class="chips" role="group" aria-label="Alasan cepat">${['Sakit','Kuliah','Keluarga'].map(v=>`<button type="button" class="chip" data-act="em-why" data-v="${v}">${v}</button>`).join('')}</div>
+  <input type="text" id="reason" placeholder="mis. beli obat" value="${esc(sh.reason||'')}"></div>
+  <button type="button" class="btn primary full" data-act="close">Batal, biarkan terkunci</button>
+  <button type="button" class="btn full" id="em-save" data-act="save-emerg" disabled></button>`;
  }
  const _ps=root.querySelector('.sheet'),_st=_ps?_ps.scrollTop:0,_an=SHEET_NEW;SHEET_NEW=false;
  root.innerHTML=`<div class="scrim${_an?' anim':''}" data-act="scrim"><div class="sheet${sh.mode==='add'?' add':sh.mode==='ing'?' ingf':''}" role="dialog" aria-modal="true">${inner}</div></div>`;
@@ -2382,7 +2412,7 @@ function updateAddUI(){
  }else{
   const {before:b,after:a}=previewShift(sh);
   if(sh.type==='income'){
-   html=`<span>Anggaran periode naik <b>${rp(b.budget)} → ${rp(a.budget)}</b>. ${rp(a.E-b.E)} masuk dana darurat (${state.pct}%), sisanya ${rp(a.op-b.op)} menambah jatah. Rentang aman hari ini: <b>${rg(a)}</b>.</span>`;
+   html=`<span>Anggaran periode naik <b>${rp(b.budget)} → ${rp(a.budget)}</b>. ${rp(a.E-b.E)} dikunci (${state.pct}%), sisanya ${rp(a.op-b.op)} menambah jatah. Rentang aman hari ini: <b>${rg(a)}</b>.</span>`;
   }else{
    const same=b.lower===a.lower&&b.upper===a.upper;
    html=`<span>${sh.day!==state.day?`Dicatat untuk ${dayName(sh.day)}. `:''}Saldo operasional jadi <b>${rp(a.saldo)}</b>. Rentang aman hari ini ${same?'tetap':`bergeser dari ${rg(b)} menjadi <b>${rg(a)}</b>`}.</span>${out?`<span class="pill r sm" style="align-self:flex-start">Di atas kisaran ${TYPES[sh.type].label.toLowerCase()}</span>`:''}`;
@@ -2417,6 +2447,9 @@ function updateEmergUI(){
  const sh=state.sheet;if(!sh||sh.mode!=='emerg')return;
  const c=calc(),max=c.locked;
  $('#em-step').innerHTML=`<div class="stepper"><button type="button" data-act="em-adj" data-d="-10000" aria-label="Kurangi" ${sh.amount-10000<10000?'disabled':''}>−</button><output>${rp(sh.amount)}</output><button type="button" data-act="em-adj" data-d="10000" aria-label="Tambah" ${sh.amount+10000>max?'disabled':''}>+</button></div>`;
+ const fund=lockFund(c),a=sh.amount,row=(l,x,y)=>`<tr><th scope="row">${l}</th><td>${num(x)}</td><td><b>${num(y)}</b></td></tr>`;
+ $('#em-impact').innerHTML='<tr><th scope="col">Dalam rupiah</th><th scope="col">Sekarang</th><th scope="col">Sesudah</th></tr>'+row('Terkunci',max,max-a)+row('Terkumpul',fund,fund-a)+(state.aim?row('Kurang dari target',Math.max(0,state.aim-fund),Math.max(0,state.aim-fund+a)):'');
+ $('#em-save').textContent='Buka '+rp(a);
  $('#em-save').disabled=!((sh.reason||'').trim().length>=4&&sh.amount>0&&sh.amount<=max);
 }
 
@@ -2497,7 +2530,9 @@ document.addEventListener('click',e=>{
   closeSheet();render();{const cap=(state.caps||{})[sh.type];const over=!sh.editId&&cap>0&&capSpent(sh.type)>cap;toast(sh.editId?'Perubahan disimpan':(over?'Tercatat. Batas '+capLabel(sh.type).toLowerCase()+' terlewati ('+rp(capSpent(sh.type))+' dari '+rp(cap)+')':'Tercatat '+rp(sh.amount)));}
  }
  else if(a==='em-adj'){const sh=state.sheet;sh.amount=Math.min(calc().locked,Math.max(10000,sh.amount+ +b.dataset.d));updateEmergUI();}
- else if(a==='save-emerg'){const sh=state.sheet;state.used+=sh.amount;closeSheet();render();toast('Dana darurat terpakai '+rp(sh.amount));}
+ else if(a==='save-emerg'){const sh=state.sheet;state.used+=sh.amount;closeSheet();render();toast(rp(sh.amount)+' diambil dari tabungan');}
+ else if(a==='em-why'){state.sheet.reason=b.dataset.v;$('#reason').value=b.dataset.v;updateEmergUI();}
+ else if(a==='aim-open'){state.nav='set';state.setCat='target';render();window.scrollTo(0,0);}
  else if(a==='free-toggle'){const d=+b.dataset.d,i=state.free.indexOf(d);if(i>=0)state.free.splice(i,1);else state.free.push(d);render();}
  else if(a==='plan-add'){
   const n=(($('#plan-n')||{}).value||'').trim(),raw=(($('#plan-a')||{}).value||'').replace(/\D/g,''),dd=Math.round(+((($('#plan-d')||{}).value||'').replace(/\D/g,''))||state.day);
@@ -2727,7 +2762,7 @@ function migrateMain(d){
  const v=_num(d.v)||1;
  if(v>SCHEMA)return {doc:d,newer:true};
  const o=JSON.parse(JSON.stringify(d));
- ['income','payday','meals','goal','freeAmt','pctDef'].forEach(k=>{if(k in o){const n=_num(o[k]);if(n===undefined)delete o[k];else o[k]=n;}});
+ ['income','payday','meals','goal','aim','freeAmt','pctDef'].forEach(k=>{if(k in o){const n=_num(o[k]);if(n===undefined)delete o[k];else o[k]=n;}});
  if('payday' in o)o.payday=Math.min(31,Math.max(1,Math.round(o.payday)));
  if('income' in o)o.income=Math.max(0,Math.round(o.income));
  ['hist','favs','debts','shopLog','custom'].forEach(k=>{if(k in o&&!Array.isArray(o[k]))o[k]=[];});
@@ -2753,7 +2788,7 @@ function migrateCyc(d){
  ['used','carry'].forEach(k=>{if(k in o){const n=_num(o[k]);o[k]=n===undefined?0:n;}});
  o.v=SCHEMA;return {doc:o,newer:false,dropped};
 }
-const mainDoc=()=>({v:SCHEMA,ob:state.ob,income:state.income,payday:state.payday,meals:state.meals,kostLunas:state.kostLunas,tools:state.tools,price:state.price,pctDef:state.pct,stock:state.stock,shopLog:state.shopLog.slice(-30),shopEdit:state.shopEdit,bills:state.bills,ing:ING,recipes:RECIPES.filter(r=>!r.custom).map(r=>[r.n,r.ing]),custom:RECIPES.filter(r=>r.custom).map(r=>({n:r.n,t:r.t,need:r.need,ing:r.ing})),sec:state.sec,rem:state.rem,debts:state.debts,shopCheck:state.shopChecked,hist:state.hist,lastKey:state.lastKey,goal:state.goal,caps:state.caps,freeAmt:state.freeAmt,favs:state.favs});
+const mainDoc=()=>({v:SCHEMA,ob:state.ob,income:state.income,payday:state.payday,meals:state.meals,kostLunas:state.kostLunas,tools:state.tools,price:state.price,pctDef:state.pct,stock:state.stock,shopLog:state.shopLog.slice(-30),shopEdit:state.shopEdit,bills:state.bills,ing:ING,recipes:RECIPES.filter(r=>!r.custom).map(r=>[r.n,r.ing]),custom:RECIPES.filter(r=>r.custom).map(r=>({n:r.n,t:r.t,need:r.need,ing:r.ing})),sec:state.sec,rem:state.rem,debts:state.debts,shopCheck:state.shopChecked,hist:state.hist,lastKey:state.lastKey,goal:state.goal,aim:state.aim,caps:state.caps,freeAmt:state.freeAmt,favs:state.favs});
 const cycDoc=()=>({v:SCHEMA,pct:state.pct,used:state.used,tx:state.tx,extra:state.extra,modes:state.modes,open:state.open,xfer:state.xfer,nos:state.nos,carry:state.carry,free:state.free,planned:state.planned,inc:state.income,L:CY.L});
 function syncCls(){return {saved:'ok',ready:'ok',saving:'',loading:'',off:'warn',slow:'warn',err:'bad'}[P.status]||'';}
 function syncText(){
@@ -2788,7 +2823,7 @@ function applyMain(d,silent){
  if(d.recipes)d.recipes.forEach(([n,ing])=>{const r=RECIPES.find(x=>x.n===n);if(r)r.ing=ing.filter(x=>ING[x[0]]).map(x=>[x[0],x[1]]);});
  for(let i=RECIPES.length-1;i>=0;i--)if(RECIPES[i].custom)RECIPES.splice(i,1);
  (d.custom||[]).forEach(c=>RECIPES.push({n:c.n,t:c.t||10,need:c.need||'none',alat:ALAT[c.need||'none'],custom:true,min:0,max:0,ing:(c.ing||[]).filter(x=>ING[x[0]]).map(x=>[x[0],x[1]])}));
- state.hist=Array.isArray(d.hist)?d.hist:[];state.lastKey=d.lastKey||null;state.goal=d.goal||30;
+ state.hist=Array.isArray(d.hist)?d.hist:[];state.lastKey=d.lastKey||null;state.goal=d.goal||30;state.aim=d.aim>0?d.aim:0;
  state.caps=Object.assign({warung:0,masak:0,kopi:0,delivery:0,lain:0},d.caps||{});state.freeAmt=typeof d.freeAmt==='number'?d.freeAmt:40000;state.favs=Array.isArray(d.favs)?d.favs.filter(x=>x&&TYPES[x.type]&&x.amount>0):[];
  state.sec=Object.assign({hide:false,pin:null},d.sec||{});state.rem=Object.assign({on:true,hour:21,shop:true},d.rem||{});state.debts=Array.isArray(d.debts)?d.debts:[];state.shopChecked=d.shopCheck||{};
  if(state.sec.pin&&!silent){state.locked=true;state.pinBuf='';}

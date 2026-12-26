@@ -772,26 +772,19 @@ button.mkrow{font:inherit;color:inherit}
     +'<input id="ka-e" type="email" required autocomplete="email" placeholder="Email" aria-label="Email" style="'+inp+'">'
     +'<input id="ka-p" type="password" required minlength="8" autocomplete="current-password" placeholder="Kata sandi (min. 8 karakter)" aria-label="Kata sandi" style="'+inp+'">'
     +'<button type="submit" style="'+btn+'border:0;background:#E7FE25;color:#013F32">Masuk</button>'
-    +'<button type="button" id="ka-up" style="'+btn+'border:1px solid rgba(253,253,253,.25);background:transparent;color:#FDFDFD">Daftar akun baru</button>'
-    +'<button type="button" id="ka-demo" style="'+btn+'border:0;background:transparent;color:#9FB3AB">Coba tanpa akun (tidak disimpan)</button>'
+    +'<p style="margin:0;color:#9FB3AB;font-size:13px;text-align:center">Akses lewat undangan. Belum punya akun atau lupa kata sandi? Hubungi yang mengundangmu.</p>'
     +'<p id="ka-m" role="status" style="margin:0;color:#E7FE25;min-height:20px"></p></form>';
    document.body.appendChild(d);
    const q=s=>d.querySelector(s),msg=t=>q('#ka-m').textContent=t;
-   async function go(signUp){
+   async function go(){
     if(!q('form').reportValidity())return;
     const cred={email:q('#ka-e').value.trim(),password:q('#ka-p').value};msg('Memproses…');
-    try{
-     if(signUp){const r=await sb.auth.signUp(Object.assign(cred,{options:{emailRedirectTo:location.origin}}));
-      if(r.error)return msg('Gagal daftar: '+r.error.message);
-      if(!r.data.session)return msg('Cek emailmu, ketuk tautan konfirmasi, lalu kembali ke sini dan tekan Masuk.');
-     }else{const r=await sb.auth.signInWithPassword(cred);
-      if(r.error)return msg(/confirm/i.test(r.error.message)?'Email belum dikonfirmasi. Cek kotak masukmu.':'Gagal masuk: '+r.error.message);}
+    try{const r=await sb.auth.signInWithPassword(cred);
+     if(r.error)return msg(/confirm/i.test(r.error.message)?'Email belum dikonfirmasi.':/invalid/i.test(r.error.message)?'Email atau kata sandi salah.':'Gagal masuk: '+r.error.message);
      location.reload();
     }catch(e){msg('Tidak bisa menghubungi server. Cek internet.');}
    }
-   q('form').addEventListener('submit',e=>{e.preventDefault();go(false);});
-   q('#ka-up').addEventListener('click',()=>go(true));
-   q('#ka-demo').addEventListener('click',()=>{d.remove();done(false);});
+   q('form').addEventListener('submit',e=>{e.preventDefault();go();});
   });
  }
  const ready=(async()=>{
@@ -807,7 +800,41 @@ button.mkrow{font:inherit;color:inherit}
  };}
  const db={doc,collection:()=>({async get(){const rows=must(await sb.from('kk_docs').select('key,doc'));return{docs:rows.map(r=>({id:r.key,data:()=>r.doc}))};}})};
  const downloads={async save(o){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([o.data]));a.download=o.filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);}};
- window.KKAuth={async logout(){try{await sb.auth.signOut({scope:'local'});}finally{location.reload();}}};
+ function passwordDialog(){
+  if(document.getElementById('kk-pw'))return;
+  const d=document.createElement('div');d.id='kk-pw';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','kp-t');
+  d.style.cssText='position:fixed;inset:0;z-index:10000;overflow:auto;background:#161616;color:#FDFDFD;display:flex;padding:24px;font-family:Manrope,system-ui,sans-serif';
+  const inp='width:100%;box-sizing:border-box;min-height:50px;border-radius:14px;border:1px solid rgba(253,253,253,.25);background:#232D29;color:#FDFDFD;padding:0 14px;font:inherit;font-size:16px';
+  const btn='min-height:50px;border-radius:14px;font:inherit;font-weight:700;font-size:15px;';
+  const field=(id,label,auto)=>'<input id="'+id+'" type="password" required '+(id==='kp-old'?'':'minlength="8" ')+'autocomplete="'+auto+'" placeholder="'+label+'" aria-label="'+label+'" style="'+inp+'">';
+  d.innerHTML='<form style="margin:auto;width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px"><h2 id="kp-t" style="margin:0;font-size:24px;color:#E7FE25">Ganti kata sandi</h2>'
+   +field('kp-old','Kata sandi sekarang','current-password')+field('kp-new','Kata sandi baru (min. 8 karakter)','new-password')+field('kp-rep','Ulangi kata sandi baru','new-password')
+   +'<button type="submit" id="kp-ok" style="'+btn+'border:0;background:#E7FE25;color:#013F32">Simpan</button>'
+   +'<button type="button" id="kp-x" style="'+btn+'border:1px solid rgba(253,253,253,.25);background:transparent;color:#FDFDFD">Batal</button>'
+   +'<p id="kp-m" role="status" style="margin:0;color:#E7FE25;min-height:20px"></p></form>';
+  document.body.appendChild(d);
+  const q=s=>d.querySelector(s),msg=t=>q('#kp-m').textContent=t;
+  q('#kp-x').addEventListener('click',()=>d.remove());
+  d.addEventListener('keydown',e=>{if(e.key==='Escape')d.remove();});
+  q('form').addEventListener('submit',async e=>{
+   e.preventDefault();
+   const old=q('#kp-old').value,nw=q('#kp-new').value;
+   if(nw!==q('#kp-rep').value)return msg('Ulangan kata sandi baru tidak sama.');
+   if(nw===old)return msg('Kata sandi baru harus berbeda dari yang sekarang.');
+   const ok=q('#kp-ok');ok.disabled=true;msg('Memproses…');
+   try{
+    const v=await sb.auth.signInWithPassword({email:me.email,password:old});
+    if(v.error)return msg(/invalid/i.test(v.error.message)?'Kata sandi sekarang salah.':'Gagal: '+v.error.message);
+    const r=await sb.auth.updateUser({password:nw});
+    if(r.error)return msg('Gagal mengganti: '+r.error.message);
+    q('form').querySelectorAll('input,#kp-ok').forEach(x=>x.remove());q('#kp-x').textContent='Selesai';
+    msg('Kata sandi sudah diganti. Pakai yang baru saat masuk berikutnya.');
+   }catch(x){msg('Tidak bisa menghubungi server. Cek internet.');}
+   finally{ok.disabled=false;}
+  });
+  q('#kp-old').focus();
+ }
+ window.KKAuth={changePassword:passwordDialog,async logout(){try{await sb.auth.signOut({scope:'local'});}finally{location.reload();}}};
  window.claude={use:async n=>{if(n==='downloads')return downloads;const ok=await ready;if(!ok)return null;
   if(n==='db')return db;if(n==='user')return{id:async()=>uid,me:async()=>me};return null;}};
 })();
@@ -1280,6 +1307,7 @@ function acctCard(){
   <div class="acct-top"><div class="avt" ${me.color&&!me.avatarUrl?'':''}>${av}</div><div><b>${esc(nm)}</b><small>${on?esc(me.email||'ID …'+id):'Belum masuk'}</small></div></div>
   <div id="sync" class="sync ${syncCls()}" role="status">${syncText()}</div>
   <p class="hint">Data tersimpan di akunmu, bukan di HP. Setelah keluar lalu masuk lagi dengan akun yang sama, semua catatan kembali. Di HP lain, masuk dengan akun yang sama untuk data yang sama.</p>
+  ${on&&window.KKAuth?'<button type="button" class="btn full" data-act="pw-open">Ganti kata sandi</button>':''}
   ${on?`<button type="button" class="btn full out ${P.lo?'arm':''}" data-act="logout">${P.lo?'Ketuk lagi untuk keluar':'Keluar'}</button>`:''}</section>`;
 }
 function incomeCard(){
@@ -2630,6 +2658,7 @@ document.addEventListener('click',e=>{
   state.lastKey=cycKey();state.reportPending=null;closeSheet();render();toast((ch==='carry'?'Sisa dibawa ke periode baru':'Periode baru dimulai')+(moved?' · '+moved+' rencana ikut dibawa':''));
  }
  else if(a==='sync-retry')initP();
+ else if(a==='pw-open'){if(window.KKAuth)window.KKAuth.changePassword();}
  else if(a==='logout'){if(!P.lo){P.lo=true;render();setTimeout(()=>{if(P.lo){P.lo=false;render();}},4000);}else{P.lo=false;logout();}}
 });
 function syncAmt(){const sh=state.sheet;const d=$('#amt-disp');if(d)d.textContent=num(sh.amount);updateAddUI();}

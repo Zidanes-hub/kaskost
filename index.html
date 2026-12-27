@@ -739,16 +739,15 @@ button.mkrow{font:inherit;color:inherit}
 
 
 <style>
-.kt-stack{position:relative;margin-bottom:12px}
-.kt-stack::before{content:"";position:absolute;left:20px;right:20px;bottom:-11px;height:60px;border-radius:0 0 28px 28px;background:linear-gradient(180deg,#2FB586,#7DE0B8)}
-.kt{position:relative;overflow:hidden;background:linear-gradient(160deg,#08694E 0%,#013F32 55%,#012B23 100%);color:#FDFDFD;border:1px solid rgba(253,253,253,.14);border-radius:30px;padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
-.kt>*{position:relative;z-index:1}
-.kt::after{content:"";position:absolute;right:-60px;top:-50px;width:190px;height:170px;background:rgba(125,224,184,.13);border-radius:58% 42% 47% 53%/45% 55% 45% 55%;pointer-events:none;animation:ktblob 11s ease-in-out infinite alternate}
+.kt{position:relative;display:flex;flex-direction:column;gap:10px;min-width:0;margin:4px 0 16px}
 .kt p{margin:0;font-size:13.5px;color:#C5D8D0}.kt p strong{color:#FDFDFD}
 .kt-top{display:flex;align-items:center;gap:8px}.kt-lock{color:#E7FE25;overflow:visible}.kt-top h3{flex:1;font-size:17px;margin:0}.kt-top span{font-weight:800;font-size:15px;padding:4px 12px;border-radius:999px;background:rgba(253,253,253,.12)}
-.kt-big{font-size:38px;font-weight:800;line-height:1.05;color:#E7FE25;font-variant-numeric:tabular-nums;transform-origin:left center;transition:transform .18s}
-.kt:has(.kt-range:active) .kt-big{transform:scale(1.07)}
+.kt-big{font-size:38px;font-weight:800;line-height:1.05;color:#E7FE25;font-variant-numeric:tabular-nums}
 .kt-shackle{transition:transform .25s cubic-bezier(.3,1.6,.5,1)}.kt.dirty .kt-shackle{transform:translateY(-3px)}
+.dw{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.dw-pull{cursor:grab;outline:none}.dw-pull.off{cursor:default;opacity:.85}.dw-pull:focus-visible .dw-tag{stroke:#FDFDFD;stroke-width:3}
+.dw-hint{opacity:0}.dw-hint.on{animation:dwhint 1.6s ease-in-out infinite}@keyframes dwhint{0%,100%{opacity:.35}50%{opacity:1}}
+.kt-flow{text-align:center;min-height:40px}
 .kt-range{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:transparent;touch-action:pan-y}
 .kt-range::-webkit-slider-runnable-track{height:14px;border-radius:999px;background:linear-gradient(90deg,#E7FE25 var(--fill),rgba(253,253,253,.16) var(--fill))}
 .kt-range::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-9px;border-radius:50%;background:#FDFDFD;border:7px solid #E7FE25;box-shadow:0 3px 10px rgba(0,0,0,.35);transition:transform .15s}
@@ -759,18 +758,16 @@ button.mkrow{font:inherit;color:inherit}
 .kt-save{min-height:50px;border:0;border-radius:999px;background:#E7FE25;color:#013F32;font:inherit;font-weight:800;transition:background .25s,color .25s,transform .15s}
 .kt-save:active{transform:scale(.97)}.kt-save:disabled{background:rgba(253,253,253,.1);color:#C5D8D0}
 .kt .kt-save:not(:disabled){animation:ktnudge .4s ease-out}
-.kt-stick{position:sticky;bottom:100px;z-index:5;width:100%}.kt-stick:disabled{background:#232D29}
+.kt-alt{align-self:center}.kt-stick{position:sticky;bottom:100px;z-index:5;width:100%}.kt-stick:disabled{background:#232D29}
 .kt-fund{display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid rgba(253,253,253,.14)}
 .kt-link{align-self:flex-start;min-height:44px;padding:0;border:0;background:transparent;color:#E7FE25;font:inherit;font-weight:700;text-decoration:underline}
 .kt-bar{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}.kt-bar i{height:9px;border-radius:999px;background:rgba(253,253,253,.16)}.kt-bar i.on{background:#E7FE25}
 .view-in .kt-bar i.on,.kt.sealed .kt-bar i.on{animation:ktseg .35s calc(.2s + var(--i)*60ms) both}
-.kt.sealed{animation:ktseal .9s ease-out}.kt.sealed .kt-shackle{animation:ktshut .6s cubic-bezier(.3,1.7,.5,1)}
-@keyframes ktblob{to{transform:translate(-26px,22px) rotate(28deg)}}
+.kt.sealed .dw{animation:dwpop .55s ease-out}@keyframes dwpop{35%{transform:scale(1.035)}}.kt.sealed .kt-shackle{animation:ktshut .6s cubic-bezier(.3,1.7,.5,1)}
 @keyframes ktshut{0%,35%{transform:translateY(-5px)}100%{transform:none}}
-@keyframes ktseal{0%{box-shadow:0 0 0 0 rgba(231,254,37,.75)}100%{box-shadow:0 0 0 18px rgba(231,254,37,0)}}
 @keyframes ktseg{from{transform:scaleX(0);opacity:0}}
 @keyframes ktnudge{50%{transform:scale(1.04)}}
-@media (prefers-reduced-motion:reduce){.kt,.kt *,.kt::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){.kt,.kt *{animation:none!important;transition:none!important}.kt .dw-hint.on{opacity:1}}
 .kt-set{display:flex;flex-direction:column;gap:12px}.kt-head{gap:4px}.kt-head .kt-big{font-size:56px}
 .kt-seg{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:4px;background:rgba(253,253,253,.08);border-radius:999px}
 .kt-seg button{min-height:44px;border:0;border-radius:999px;background:transparent;color:#FDFDFD;font:inherit;font-weight:800;transition:background .25s,color .25s}
@@ -1915,34 +1912,129 @@ function lockRange(c){const half=Math.floor(incomeNow()*.5/1000)*1000;return Mat
 function lockView(c){
  const max=lockRange(c),v=Math.min(max,Math.max(0,state.lockDraft==null?c.locked:state.lockDraft)),d=v-c.locked,inc=incomeNow();
  return {max,v,d,pct:inc>0?Math.round(v/inc*100):0,fill:max>0?Math.round(v/max*1000)/10:0,
-  flow:d<0?`<strong>${rp(-d)}</strong> pindah ke saldo operasional, jadi ${rp(c.saldo-d)}.`:d>0?`<strong>${rp(d)}</strong> dari saldo operasional ikut dikunci, sisa ${rp(c.saldo-d)}.`:'Geser ke kiri untuk membuka, ke kanan untuk menambah.'};
+  flow:d<0?`Tarik resleting sampai hampir ujung. <strong>${rp(-d)}</strong> masuk ke saldo operasional, jadi ${rp(c.saldo-d)}.`:d>0?`<strong>${rp(d)}</strong> dari saldo operasional ikut dikunci, sisa ${rp(c.saldo-d)}.`:'Geser slider ke kiri untuk membuka, ke kanan untuk menambah.'};
 }
+const lockLab=x=>x.d<0?'Akan dibuka':x.d>0?'Akan dikunci jadi':'Terkunci';
+const lockBtn=(x,hide)=>hide||!x.d?'Tersimpan':x.d<0?'Buka lewat resleting':'Simpan';
 function updateLock(c){
  const card=$('section.kt');if(!card)return;const x=lockView(c);
- card.querySelector('#kt-amt').textContent=rp(x.v);card.querySelector('#kt-pct').textContent=x.pct+'%';
+ card.querySelector('#kt-amt').textContent=rp(x.d<0?-x.d:x.v);card.querySelector('#kt-lab').textContent=lockLab(x);card.querySelector('#kt-pct').textContent=x.pct+'%';
  card.querySelector('#kt-flow').innerHTML=x.flow;card.querySelector('#kt-range').style.setProperty('--fill',x.fill+'%');
- card.classList.toggle('dirty',x.d!==0);card.classList.toggle('opening',x.d<0);
- const b=card.querySelector('#kt-save');b.disabled=x.d===0;b.textContent=x.d===0?'Tersimpan':'Simpan';
+ card.classList.toggle('dirty',x.d!==0);card.querySelector('#kt-alt').hidden=x.d>=0;
+ const b=card.querySelector('#kt-save');b.disabled=x.d<=0;b.textContent=lockBtn(x,false);
+ if(DW)DW.set(x.d<0);
+}
+/* dompet resleting: uang hanya keluar kalau resleting ditarik minimal 85% */
+let DW=null,dwOpened=false;
+const walletSvg=(x,M)=>`<svg class="dw" id="dw" viewBox="0 48 360 276">
+ <defs><linearGradient id="dw-metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FDFDFD"/><stop offset="1" stop-color="#9DB5AC"/></linearGradient>
+ <linearGradient id="dw-lime" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4FF8A"/><stop offset="1" stop-color="#C9E00F"/></linearGradient>
+ <filter id="dw-sh" x="-30%" y="-30%" width="160%" height="180%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-opacity=".4"/></filter></defs>
+ <rect x="34" y="277" width="292" height="42" rx="24" fill="#4ECB9F"/>
+ <image id="dw-img" href="dompet.webp" x="14" y="56" width="332" height="251.4"/>
+ <clipPath id="dw-cf"><path id="dw-front"/></clipPath><clipPath id="dw-cm"><path id="dw-mouth"/></clipPath>
+ <path id="dw-hole" fill="#000F0B"/><g clip-path="url(#dw-cm)"><g id="dw-money" style="display:none"><image href="dompet-uang.webp" x="-75" y="0" width="150" height="148.3"/></g><path id="dw-shade" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="16"/></g>
+ <use href="#dw-img" clip-path="url(#dw-cf)"/>
+ <path id="dw-a" fill="none" stroke="#02241C" stroke-width="7" stroke-linecap="round"/><path id="dw-b" fill="none" stroke="#02241C" stroke-width="7" stroke-linecap="round"/>
+ <g id="dw-teeth" fill="url(#dw-metal)"></g>
+ <g id="dw-pull" class="dw-pull" tabindex="0" role="button" aria-label="Resleting. Tarik ke kanan untuk membuka tabungan"><rect x="-26" y="-22" width="52" height="84" fill="transparent"/>
+  <g filter="url(#dw-sh)"><path d="M-13 -11Q-13 -15 -9 -15H7Q17 -8 17 0T7 15H-9Q-13 15 -13 11Z" fill="url(#dw-lime)"/>
+  <g id="dw-swing"><rect x="-3.5" y="2" width="7" height="24" rx="3.5" fill="url(#dw-metal)"/><circle class="dw-tag" cy="40" r="18" fill="url(#dw-lime)"/>
+  <path id="dw-shackle" d="M-4.5 38v-4a4.5 4.5 0 0 1 9 0v4" fill="none" stroke="#013F32" stroke-width="2.6" stroke-linecap="round"/><rect x="-7.5" y="38" width="15" height="11" rx="3" fill="#013F32"/></g></g></g>
+ <text id="kt-lab" x="42" y="188" font-size="14" font-weight="700" fill="#C5D8D0">${lockLab(x)}</text>
+ <text id="kt-amt" x="42" y="232" font-size="38" font-weight="800" fill="#E7FE25" style="font-variant-numeric:tabular-nums">${M(x.d<0?-x.d:x.v)}</text>
+ <text id="dw-hint" class="dw-hint" x="72" y="138" font-size="13" font-weight="800" fill="#E7FE25">tarik ke kanan ›››</text><g id="dw-fly"></g></svg>`;
+function mountWallet(){
+ DW=null;const svg=$('#dw');if(!svg){dwOpened=false;return;}
+ const q=id=>svg.querySelector('#dw-'+id),X0=40,X1=320,Y=92,OK=.85;
+ const calm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+ let p=0,v=0,swing=0,sv=0,drag=false,auto=false,shut=0,can=false,ready=false,tick=0,downX=0,downP=0,prevP=0,prevT=0,raf=0;
+ const sm=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)};
+ const edge=(x,side,px)=>{const span=px-X0;if(x>=px||span<2)return Y;
+  return Y+side*(side<0?15:25)*Math.min(1,span/150)*(sm((x-X0)/34)*.82+.18)*Math.pow(sm((px-x)/Math.min(110,span)),.8);};
+ const path=(side,px)=>{let d='';for(let x=X0;x<=X1;x+=4)d+=(d?'L':'M')+x+' '+edge(x,side,px).toFixed(1);return d;};
+ function draw(){
+  const px=X0+(X1-X0)*p,top=path(-1,px),bot=path(1,px);
+  let back='';for(let x=X1;x>=X0;x-=4)back+='L'+x+' '+edge(x,1,px).toFixed(1);
+  q('a').setAttribute('d',top);q('b').setAttribute('d',bot);q('hole').setAttribute('d',top+back+'Z');q('mouth').setAttribute('d',top+back+'Z');q('shade').setAttribute('d',top);
+  q('front').setAttribute('d','M0 '+Y+'H'+X0+bot.replace('M','L')+'H360V420H0Z');
+  let t='';for(let x=X0+2,i=0;x<=X1;x+=6.4,i++){
+   if(x>px){t+=`<rect x="${x-2.3}" y="${i%2?Y-7:Y-3}" width="4.6" height="10" rx="1.8"/>`;continue;}
+   const side=i%2?-1:1,y=edge(x,side,px),ang=Math.atan2(edge(x+3,side,px)-edge(x-3,side,px),6)*57.3;
+   t+=`<rect x="-2.3" y="${side<0?-2:-7}" width="4.6" height="9" rx="1.8" transform="translate(${x} ${y.toFixed(1)}) rotate(${ang.toFixed(1)})"/>`;}
+  q('teeth').innerHTML=t;
+  q('pull').setAttribute('transform',`translate(${px.toFixed(1)} ${Y})`);q('swing').setAttribute('transform',`rotate(${swing.toFixed(1)} 0 2)`);
+  const o=sm(p*1.5),money=q('money');money.style.display=p>.04&&!shut?'':'none';
+  money.setAttribute('transform',`translate(${X0+(px-X0)*.45} ${Y+26-o*30}) rotate(${swing*.1}) scale(${.55+.45*o})`);
+  q('shackle').setAttribute('transform',p>.06?'translate(3 -3) rotate(18 4 38)':'');
+  q('pull').classList.toggle('off',!can&&!shut);q('hint').classList.toggle('on',can&&p<.03);
+ }
+ function frame(t){
+  raf=0;if(!svg.isConnected)return;
+  const dt=Math.min(.032,(t-prevT)/1000)||.016;prevT=t;
+  if(shut===Infinity)return;
+  if(shut){const k=Math.min(1,Math.max(0,(t-shut)/650));p=1-sm(k);if(k>=1){shut=0;p=0;buzz(15);}}
+  else if(!drag){
+   if(auto){p=Math.min(1,p+dt*1.5);if(p>=1){lockOpen();return;}}
+   else if(p>0||v){v+=(-260*p-26*v)*dt;p+=v*dt;if(p<=0){p=0;v=0;}}
+  }
+  const vel=(p-prevP)/dt;prevP=p;sv+=(-150*swing-9*sv+vel*260)*dt;swing=Math.max(-42,Math.min(42,swing+sv*dt));
+  const r=drag&&p>=OK;if(r!==ready){ready=r;const m=$('#kt-flow');if(m){if(r){m.dataset.back=m.innerHTML;m.textContent='Lepas untuk membuka.';buzz(25);}else if(m.dataset.back){m.innerHTML=m.dataset.back;}}}
+  const k=Math.floor(p*22);if(k!==tick){if(drag||auto)buzz(6);tick=k;}
+  draw();
+  if(drag||auto||shut||p>0||v||Math.abs(swing)>.2||Math.abs(sv)>.5)wake();else if(swing){swing=sv=0;draw();}
+ }
+ const wake=()=>{if(!raf)raf=requestAnimationFrame(frame);};
+ const at=e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse());};
+ /* area sentuh lebar di sekitar gagang */
+ const onPull=z=>Math.abs(z.x-(X0+(X1-X0)*p))<60&&z.y>Y-40&&z.y<Y+85;
+ const go=()=>{if(can&&!shut){auto=true;prevT=performance.now();wake();}};
+ svg.addEventListener('pointerdown',e=>{const z=at(e);if(shut||!onPull(z))return;
+  if(!can){const m=$('#kt-flow');if(m&&!state.sec.hide)m.textContent='Geser slider ke kiri dulu untuk memilih jumlah yang mau dibuka.';return;}
+  drag=true;auto=false;v=0;downX=z.x;downP=p;prevT=performance.now();svg.setPointerCapture(e.pointerId);wake();});
+ svg.addEventListener('pointermove',e=>{if(!drag)return;p=Math.min(1,Math.max(0,downP+(at(e).x-downX)/(X1-X0)));if(p>=1){drag=false;lockOpen();}else wake();});
+ svg.addEventListener('pointerup',()=>{if(!drag)return;drag=false;if(p>=OK){auto=true;buzz(20);}wake();});
+ svg.addEventListener('pointercancel',()=>{drag=false;wake();});
+ svg.addEventListener('touchstart',e=>{if(can&&onPull(at(e.touches[0])))e.preventDefault();},{passive:false});
+ svg.addEventListener('contextmenu',e=>e.preventDefault());
+ q('pull').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});
+ DW={go,set(on){can=on;if(!on){auto=false;p=0;v=0;}draw();}};
+ can=!state.sec.hide&&lockView(calc()).d<0;
+ if(dwOpened){dwOpened=false;if(!calm){
+  /* sesudah terbuka: lembaran terbang ke atas, lalu resleting menutup sendiri */
+  p=1;prevP=1;const fly=q('fly'),notes=[0,1,2,3].map(()=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML='<image href="dompet-lembar.webp" x="-12" y="-27.5" width="24" height="55"/>';g.style.opacity=0;fly.appendChild(g);return g;});
+  let t0=0;const up=t=>{t0=t0||t;let busy=false;notes.forEach((g,i)=>{const k=Math.min(1,Math.max(0,(t-t0-i*90)/650));if(k<1)busy=true;
+    const u=1-k,x=u*u*(150+i*18)+2*u*k*(90+i*50)+k*k*180,y=u*u*96+2*u*k*-10+k*k*-90;
+    g.setAttribute('transform',`translate(${x} ${y}) rotate(${(i-1.5)*40*k}) scale(${1-.5*k*k})`);g.style.opacity=k<=0?0:k>.8?(1-k)/.2:1;});
+   if(busy&&svg.isConnected)requestAnimationFrame(up);else{fly.innerHTML='';shut=performance.now();prevT=shut;wake();}};
+  requestAnimationFrame(up);shut=Infinity;}}
+ draw();
+}
+function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
+function lockOpen(){
+ const c=calc(),x=lockView(c);if(x.d>=0)return;const prev=state.used;state.used=prev-x.d;state.lockDraft=null;dwOpened=true;buzz([20,40,30]);render();lockFx(c.locked,c.saldo);
+ toast(rp(-x.d)+' masuk ke saldo operasional',()=>{state.used=prev;render();});
 }
 function lockCard(c){
  const hide=state.sec.hide,M=v=>hide?'•••':rp(v),fund=lockFund(c),aim=state.aim,n=lockStreak(),x=lockView(c);
  const full=aim?Math.min(10,Math.floor(fund/aim*10)):0;
  const note=state.used>0?`Sudah dibuka ${M(state.used)} periode ini.`:state.used<0?`Ditambah ${M(-state.used)} di luar persen.`:n?`${n} periode sebelumnya tidak dibuka.`:'';
- return `<div class="kt-stack"><section class="kt${x.d&&!hide?' dirty':''}${x.d<0?' opening':''}" aria-label="Kunci Tabungan"><div class="kt-top">${lockSvg}<h3>Kunci Tabungan</h3><span id="kt-pct">${x.pct}%</span></div>
-  <b class="kt-big" id="kt-amt">${M(x.v)}</b>
+ return `<section class="kt${x.d&&!hide?' dirty':''}" aria-label="Kunci Tabungan"><div class="kt-top">${lockSvg}<h3>Kunci Tabungan</h3><span id="kt-pct">${x.pct}%</span></div>
+  ${walletSvg(x,M)}
+  <p class="kt-flow" id="kt-flow" aria-live="polite">${hide?'Tampilkan saldo untuk menggeser.':x.flow}</p>
   <input type="range" class="kt-range" id="kt-range" data-role="lock" min="0" max="${x.max}" step="1000" value="${x.v}" style="--fill:${x.fill}%" aria-label="Saldo terkunci" ${hide||!x.max?'disabled':''}>
-  <p id="kt-flow" aria-live="polite">${hide?'Tampilkan saldo untuk menggeser.':x.flow}</p>
-  <button type="button" class="kt-save" id="kt-save" data-act="lock-save" ${x.d&&!hide?'':'disabled'}>${x.d&&!hide?'Simpan':'Tersimpan'}</button>
+  <button type="button" class="kt-save" id="kt-save" data-act="lock-save" ${x.d>0&&!hide?'':'disabled'}>${lockBtn(x,hide)}</button>
+  <button type="button" class="kt-link kt-alt" id="kt-alt" data-act="lock-alt" ${x.d<0&&!hide?'':'hidden'}>Tidak bisa menggeser?</button>
   <div class="kt-fund">${aim?`<div class="kt-bar" aria-hidden="true">${Array.from({length:10},(_,i)=>`<i class="${i<full?'on':''}" style="--i:${i}"></i>`).join('')}</div>`:''}
   <p>Terkumpul <strong>${M(fund)}</strong>${aim?` dari target ${M(aim)}`:''}</p>${note?`<p>${note}</p>`:''}
-  ${aim?'':'<button type="button" class="kt-link" data-act="aim-open">Pasang target</button>'}</div></section></div>`;
+  ${aim?'':'<button type="button" class="kt-link" data-act="aim-open">Pasang target</button>'}</div></section>`;
 }
 /* animasi setelah simpan: angka bergerak, gembok mengancing */
 function lockFx(fromLock,fromSaldo){
  if(state.sec.hide||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
  const c=calc(),tween=(sel,a,b)=>{const el=$(sel);if(!el||a===b)return;let t0;const step=t=>{t0=t0||t;const k=Math.min(1,(t-t0)/800),e=1-Math.pow(1-k,3);el.textContent=rp(Math.round(a+(b-a)*e));if(k<1&&el.isConnected)requestAnimationFrame(step);};el.textContent=rp(a);requestAnimationFrame(step);};
  tween('#kt-amt',fromLock,c.locked);if(fromSaldo!=null)tween('.balcard .bal-big',fromSaldo,c.saldo);
- const card=$('section.kt');if(card)card.classList.add('sealed');
+ const card=$('section.kt');if(card)card.classList.add('sealed');setTimeout(()=>card.classList.remove('sealed'),900);
 }
 function viewHome(){
  const c=calc(),hide=state.sec.hide;
@@ -2506,6 +2598,7 @@ function render(){
  if(fresh&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){void root.offsetWidth;root.classList.add('view-in');}
  window.scrollTo(0,fresh?0:y);
  if(state.screen!=='onboard'&&state.nav==='home')msInit();
+ mountWallet();
  if(state.reportPending&&!state.reportShown&&!state.sheet&&!state.locked&&state.screen==='app'){state.reportShown=true;openSheet({mode:'report'});}
 }
 let tt;
@@ -2533,8 +2626,9 @@ document.addEventListener('click',e=>{
   state.pct=k.pct;state.goal=k.goal;state.aim=k.aim;const E=Math.round(incomeNow()*state.pct/100/1000)*1000;if(state.used>E)state.used=E;
   state.kd=null;state.lockDraft=null;if(history.state&&history.state.set)history.replaceState(null,'');state.setCat=null;state.nav='home';render();
   const el=$('section.kt');if(el){el.scrollIntoView({block:'center'});lockFx(same?c.locked:0,null);}toast('Kunci Tabungan tersimpan');}
- else if(a==='lock-save'){const c=calc(),x=lockView(c);if(!x.d)return;const prev=state.used;state.used=prev-x.d;state.lockDraft=null;render();lockFx(c.locked,c.saldo);
-  toast(x.d<0?rp(-x.d)+' masuk ke saldo operasional':rp(x.d)+' ikut dikunci',()=>{state.used=prev;render();});}
+ else if(a==='lock-alt'){if(Date.now()-(+b.dataset.armed||0)<4000){b.dataset.armed=0;if(DW)DW.go();}else{b.dataset.armed=Date.now();b.textContent='Ketuk sekali lagi untuk membuka';setTimeout(()=>{if(b.isConnected)b.textContent='Tidak bisa menggeser?';},4000);}}
+ else if(a==='lock-save'){const c=calc(),x=lockView(c);if(x.d<=0)return;const prev=state.used;state.used=prev-x.d;state.lockDraft=null;render();lockFx(c.locked,c.saldo);
+  toast(rp(x.d)+' ikut dikunci',()=>{state.used=prev;render();});}
  else if(a==='set-open'){state.setCat=b.dataset.k;history.pushState({set:1},'');render();window.scrollTo(0,0);}
  else if(a==='set-back'){if(history.state&&history.state.set)history.back();else{state.kd=null;state.setCat=null;render();window.scrollTo(0,0);}}
  else if(a==='nav'){if(history.state&&history.state.set)history.replaceState(null,'');state.setCat=null;state.kd=null;state.lockDraft=null;state.nav=b.dataset.k;render();window.scrollTo(0,0);}
@@ -2746,6 +2840,7 @@ document.addEventListener('input',e=>{
   tmp.innerHTML=viewHome();
   while(app.firstChild&&app.firstChild!==demo)app.removeChild(app.firstChild);
   Array.from(tmp.children).forEach(ch=>{if(!ch.classList.contains('demo'))app.insertBefore(ch,demo);});
+  mountWallet();
   $('#simlabel').innerHTML='<b>Simulasi tanggal:</b> '+dayName(state.day);
  }
  else if(role==='amt-range'){state.sheet.amount=+t.value;const i=$('#amt');i.value=num(state.sheet.amount);updateAddUI();}

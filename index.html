@@ -789,6 +789,7 @@ button.mkrow{font:inherit;color:inherit}
 .kt-day{display:flex;flex-direction:column}.kt-day span{color:var(--muted);font-size:13px}.kt-day b{font-size:30px;font-variant-numeric:tabular-nums}
 .kt-dl{margin:0;display:flex;flex-direction:column}.kt-dl div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
 .kt-dl dt{color:var(--muted)}.kt-dl dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.waitcard{background:#013F32;color:#FDFDFD;display:grid;gap:10px}.waitcard h3{font-size:19px}.waitcard p{margin:0;font-size:14px;line-height:1.5}.waitcard .btn{background:#E7FE25;color:#013F32;border-color:#E7FE25}
 </style>
 
 <div id="app" class="app"></div>
@@ -1098,7 +1099,9 @@ const MODE_DEF={sakit:{meals:3,pause:false},puasa:{meals:2,pause:false},pulang:{
 const WAL={tunai:'Tunai',ewallet:'E-wallet'};
 const ALAT={none:'Tanpa alat',heat:'Panci / kompor',micro:'Microwave'};
 const M=v=>state.sec.hide?'Rp •••••':rp(v);
-const incomeNow=()=>state.income+sum(state.extra.filter(x=>x.day<=state.day).map(x=>x.amount));
+/* wait: periode sudah ganti tapi kiriman belum dikonfirmasi masuk */
+const baseIn=()=>state.wait?0:state.income;
+const incomeNow=()=>baseIn()+sum(state.extra.filter(x=>x.day<=state.day).map(x=>x.amount));
 let pieCache=[];
 const hasHeat=()=>state.tools.dapur||state.tools.kompor||state.tools.panci;
 const cookList=()=>RECIPES.filter(r=>{
@@ -1147,6 +1150,7 @@ function calc(){
  const limit=Math.max(0,upper-T)/mealsLeft;
  let status;
  if(paused)status={tone:'n',text:'Mode jeda'};
+ else if(state.wait&&R0<=0)status={tone:'y',text:'Menunggu kiriman'};
  else if(R0<=0)status={tone:'r',text:'Saldo operasional habis'};
  else if(isFree)status=T<=fa?{tone:'n',text:'Hari bebas'}:{tone:'y',text:'Melewati jatah hari bebas'};
  else if(T===0)status={tone:'n',text:'Belum ada pengeluaran'};
@@ -1364,8 +1368,8 @@ function acctCard(){
 function incomeCard(){
  const ex=state.extra.slice().sort((a,b)=>b.day-a.day||b.id-a.id),exS=sum(ex.map(x=>x.amount));
  const rows=ex.map(x=>`<div class="tx"><span class="av" style="--c:var(--c3)">${ic('plus','sm')}</span><div class="col"><span class="nm">${esc(x.note)}</span><span class="sub"><span>${dayName(x.day)}</span></span></div><span class="amt pos">+${rp(x.amount)}</span><button type="button" class="del" data-act="del-extra" data-id="${x.id}" aria-label="Hapus ${esc(x.note)}">${ic('x','sm')}</button></div>`).join('');
- return `<section class="card"><div class="row"><b>Uang masuk periode ini</b><span class="eyebrow">${rp(state.income+exS)}</span></div>
-  <p class="hint">Uang bulanan ${rp(state.income)}${ex.length?` + tambahan ${rp(exS)}`:''}. Uang tambahan ikut dibagi: ${state.pct}% dikunci, sisanya menambah jatah harian, dan rentang aman ikut menyesuaikan.</p>
+ return `<section class="card"><div class="row"><b>Uang masuk periode ini</b><span class="eyebrow">${rp(baseIn()+exS)}</span></div>
+  <p class="hint">Uang bulanan ${state.wait?'belum masuk':rp(state.income)}${ex.length?` + tambahan ${rp(exS)}`:''}. Uang tambahan ikut dibagi: ${state.pct}% dikunci, sisanya menambah jatah harian, dan rentang aman ikut menyesuaikan.</p>
   ${rows}<button type="button" class="btn full" data-act="open-income">${ic('plus','sm')}Tambah uang tambahan</button></section>`;
 }
 function trackBill(name,amt,day,every){
@@ -1433,7 +1437,7 @@ function updateModeUI(){
 
 /* ---------- dompet, utang ---------- */
 function wallets(){
- const b={tunai:state.income-state.open.ew+(state.carry||0),ewallet:state.open.ew};
+ const ew=Math.min(state.open.ew,baseIn()),b={tunai:baseIn()-ew+(state.carry||0),ewallet:ew};
  state.extra.forEach(x=>{b[x.w||'tunai']+=x.amount;});
  state.tx.forEach(t=>{b[t.w||'tunai']-=t.amount;});
  state.xfer.forEach(x=>{b[x.from]-=x.amount;b[x.to]+=x.amount;});
@@ -1743,7 +1747,7 @@ function reportLines(){
  push('KasKost - Laporan periode',true);
  push(shortDate(CY.start)+' sampai '+shortDate(dateOf(CY.L))+' ('+CY.L+' hari)');gap();
  push('Ringkasan',true);
- push('Uang masuk: '+rp(c.inc)+' (kiriman '+rp(state.income)+(c.inc>state.income?' + tambahan '+rp(c.inc-state.income):'')+')');
+ push('Uang masuk: '+rp(c.inc)+' (kiriman '+rp(baseIn())+(c.inc>baseIn()?' + tambahan '+rp(c.inc-baseIn()):'')+')');
  push('Tabungan dikunci: '+rp(c.locked)+' ('+state.pct+'%)');
  push('Total pengeluaran: '+rp(spent));
  push('Saldo operasional: '+rp(c.saldo));gap();
@@ -1793,7 +1797,7 @@ const fileStem=()=>'kaskost-'+isoOf(CY.start);
 const keyDate=k=>new Date(+k.slice(1,5),+k.slice(5,7)-1,+k.slice(7,9));
 function summarize(d,key){
  const kd=keyDate(key),cy=makeCycle(state.payday,kd);
- const L=Math.min(d.L||cy.L,Math.round((cy.next-kd)/864e5)),inc0=d.inc||state.income,pct=typeof d.pct==='number'?d.pct:state.pct;
+ const L=Math.min(d.L||cy.L,Math.round((cy.next-kd)/864e5)),inc0=d.wait===true?0:d.inc||state.income,pct=typeof d.pct==='number'?d.pct:state.pct;
  const tx=d.tx||[],extra=sum((d.extra||[]).map(x=>x.amount)),carry=d.carry||0,used=d.used||0;
  const income=inc0+extra,E=Math.round(income*pct/100/1000)*1000;
  const real=tx.filter(t=>!t.fromStock),spent=sum(real.map(t=>t.amount));
@@ -1850,10 +1854,16 @@ async function closeOld(){
  const lk=state.lastKey,ck=cycKey();
  if(!lk){state.lastKey=ck;return;}
  if(lk>=ck)return;
+ /* periode baru: jangan anggap kiriman sudah ada sebelum ditanya */
+ if(state.wait===null)state.wait=true;
  if(state.hist.some(h=>h.key===lk)){state.lastKey=ck;return;}
  let snap;try{snap=await withTimeout(dbTry(()=>cycRef(lk).get()));}catch(e){return;}
  const d=snap.exists?snap.data():{};
- if(!(d.tx&&d.tx.length)&&!(d.extra&&d.extra.length)){state.lastKey=ck;return;}
+ if(!(d.tx&&d.tx.length)&&!(d.extra&&d.extra.length)){
+  /* periode kosong: sisa dan rencananya tetap ikut, jangan hilang */
+  if(d.carry)state.carry=(state.carry||0)+d.carry;
+  if(d.planned&&d.planned.length)state.planned=state.planned.concat(d.planned.filter(p=>p&&!p.paid));
+  state.lastKey=ck;return;}
  const sm=summarize(d,lk);
  state.reportPending={sm,plan:(d.planned||[]).filter(p=>p&&!p.paid&&p.amount>0).map(p=>({...p})),choice:sm.leftover>0?'carry':'save'};state.reportShown=false;
 }
@@ -1865,9 +1875,9 @@ async function paydayToday(){
  state.payday=NOW.getDate();CY=makeCycle(state.payday);state.day=realDayOf(CY);
  if(P.on){
   /* sama seperti ganti periode biasa: periode lama diringkas dulu */
-  state.lastKey=state.ob?(state.lastKey||prev):cycKey();await switchCycle();await closeOld();touch();
+  state.lastKey=state.ob?(state.lastKey||prev):cycKey();await switchCycle();await closeOld();state.wait=false;touch();
  }
- render();toast('Periode baru mulai hari ini');
+ state.wait=false;render();toast('Periode baru mulai hari ini');
 }
 async function checkDay(){
  if(_chk)return;const n=new Date();
@@ -2065,6 +2075,10 @@ function lockFx(fromLock,fromSaldo){
  tween('#kt-amt',fromLock,c.locked);if(fromSaldo!=null)tween('.balcard .bal-big',fromSaldo,c.saldo);
  const card=$('section.kt');if(card){card.classList.add('sealed');setTimeout(()=>card.classList.remove('sealed'),900);}
 }
+function waitCard(){
+ if(!state.wait)return '';
+ return `<section class="card waitcard"><h3>Kiriman sudah masuk?</h3><p>${rp(state.income)} belum dihitung. Jatahmu sekarang cuma dari uang yang sudah ada${state.carry?`, yaitu sisa periode lalu ${M(state.carry)}`:''}.</p><button type="button" class="btn primary" data-act="money-in">Sudah masuk</button></section>`;
+}
 function viewHome(){
  const c=calc(),hide=state.sec.hide;
  const plan=buildPlan(c),sh=shopState(plan),week=weekStrip(sh,plan.days.length?plan.days[plan.days.length-1].d:state.day);
@@ -2074,18 +2088,18 @@ function viewHome(){
  const todays=c.todays.slice().reverse(),more=!!state.homeMore;
  return `<h1 class="vh">Beranda</h1><div class="homesync">${syncHTML()}</div>
  ${week}
- ${modeBanner(c)}${remindCards(c,true)}
+ ${waitCard()}${modeBanner(c)}${remindCards(c,true)}
  <div class="hero-stack"><section class="card balcard"><div class="row"><span class="eyebrow">Saldo operasional</span><span class="pill ${c.status.tone} sm">${c.status.text}</span></div>
   <div class="bal-row"><span class="bal-big" style="${c.saldo<0?'color:var(--bad)':''}">${M(c.saldo)}</span><button type="button" class="icon-btn eye" data-act="hide-bal" aria-label="${hide?'Tampilkan saldo':'Sembunyikan saldo'}">${ic(hide?'eyeoff':'eye','sm')}</button></div>
   <span class="hint">Aman hari ini <b style="color:#E7FE25">${range}</b> · terpakai ${hide?'•••':rb(c.T)}</span>
   <div class="actions"><button type="button" class="act" data-act="open-choose"><span class="circ">${ic('plus')}</span>Catat</button><button type="button" class="act" data-act="nav" data-k="plan"><span class="circ">${ic('bag')}</span>Belanja</button><button type="button" class="act" data-act="open-bill"><span class="circ">${ic('list')}</span>Tagihan</button></div></section></div>
- ${lockCard(c)}
+ ${state.wait?'':lockCard(c)}
  ${planHome()}${capHome()}
  ${menuSlide(c)}
  <button type="button" class="card mkrow" data-act="nav" data-k="hist" data-tab="ml"><span class="mkic">${ic('spark','sm')}</span><span class="col"><b>${mlT}</b><span class="hint">Lihat Pola pintar</span></span><span class="mkgo">›</span></button>
  <section class="card"><div class="row"><h3 style="font-size:17px">Catatan hari ini</h3><span class="hint">${M(c.T)}</span></div><div>${todays.length?todays.map(txRow).join(''):'<p class="muted">Belum ada. Ketuk Catat.</p>'}</div></section>
  <button type="button" class="card mkrow" data-act="home-more" aria-expanded="${more}"><span class="mkic">${ic('wallet','sm')}</span><span class="col"><b>Dompet, tagihan, dan utang</b><span class="hint">${more?'Ketuk untuk menutup':'Ketuk untuk membuka'}</span></span><span class="mkgo">${more?'‹':'›'}</span></button>
- ${more?`${walletCard()}${billsCard()}${debtCard()}<p class="hint">Anggaran periode ini ${M(c.budget)}${c.inc>state.income?`, termasuk uang tambahan ${M(c.inc-state.income)}`:''}${state.carry?`, termasuk sisa periode lalu ${M(state.carry)}`:''}.</p>`:''}
+ ${more?`${walletCard()}${billsCard()}${debtCard()}<p class="hint">Anggaran periode ini ${M(c.budget)}${c.inc>baseIn()?`, termasuk uang tambahan ${M(c.inc-baseIn())}`:''}${state.carry?`, termasuk sisa periode lalu ${M(state.carry)}`:''}.</p>`:''}
 
  <section class="demo"${P.on?' style="display:none"':''}><span class="eyebrow">Khusus prototype</span>
   <label id="simlabel" for="simday"><b>Simulasi tanggal:</b> ${dayName(state.day)}</label>
@@ -2303,7 +2317,7 @@ function weekStrip(sh,lastD){
   return `<li class="${[n?'':'now',safe?'safe':later?'plan':'',buy?'buy':''].join(' ')}" style="--n:${n}" aria-label="${DAYS[dt.getDay()]} ${dt.getDate()}${buy?', belanja':''}${safe?', bahan aman':''}"><small>${DAYS[dt.getDay()].slice(0,3)}</small><b>${dt.getDate()}</b><span>${buy?ic('bag','sm'):''}</span><i></i></li>`;}).join('');
  const msg=count>0?`Aman <b>${count} hari</b>, sampai ${nm(have)}${shop&&!due?`. Belanja ${nm(shop)}`:''}`:due?`<b>Belanja hari ini</b>, aman sampai ${nm(until)}`:'Stok <b>belum cukup</b> untuk hari ini';
  const next=Math.round((CY.next-dateOf(state.day))/864e5);
- return `<section class="card week"><ul>${cells}</ul><p>${msg}<span class="hint">Kiriman ${next>0?next+' hari lagi':'hari ini'}</span></p></section>`;
+ return `<section class="card week"><ul>${cells}</ul><p>${msg}<span class="hint">${state.wait?'Kiriman belum masuk':`Kiriman ${next>0?next+' hari lagi':'hari ini'}`}</span></p></section>`;
 }
 const stockStep=k=>{const q=RECIPES.flatMap(r=>r.ing.filter(x=>x[0]===k).map(x=>x[1]));return q.length?Math.min(...q):(ING[k].step||1);};
 function stockCard(){
@@ -2650,6 +2664,7 @@ document.addEventListener('click',e=>{
  else if(a==='kost'){state.kostLunas=b.dataset.v==='1';render();}
  else if(a==='step'){const v=getPath(b.dataset.path)+ +b.dataset.d;setPath(b.dataset.path,Math.min(+b.dataset.max,Math.max(+b.dataset.min,v)));if(b.dataset.path==='payday'){CY=makeCycle(state.payday);state.day=realDayOf(CY);if(P.on){state.lastKey=cycKey();switchCycle();}}render();}
  else if(a==='payday-today'){paydayToday();}
+ else if(a==='money-in'){state.wait=false;render();toast(rp(state.income)+' dihitung sekarang',()=>{state.wait=true;render();});}
  else if(a==='preset'){if(state.kd){state.kd.pct=+b.dataset.p;render();}else{state.pct=+b.dataset.p;updateEmergencyUI();}}
  else if(a==='kd-save'){const k=state.kd,c=calc();if(!k)return;const same=k.pct===state.pct;
   state.pct=k.pct;state.goal=k.goal;state.aim=k.aim;const E=Math.round(incomeNow()*state.pct/100/1000)*1000;if(state.used>E)state.used=E;
@@ -2945,7 +2960,7 @@ function migrateCyc(d){
  o.v=SCHEMA;return {doc:o,newer:false,dropped};
 }
 const mainDoc=()=>({v:SCHEMA,ob:state.ob,income:state.income,payday:state.payday,meals:state.meals,kostLunas:state.kostLunas,tools:state.tools,price:state.price,pctDef:state.pct,stock:state.stock,shopLog:state.shopLog.slice(-30),shopEdit:state.shopEdit,bills:state.bills,ing:ING,recipes:RECIPES.filter(r=>!r.custom).map(r=>[r.n,r.ing]),custom:RECIPES.filter(r=>r.custom).map(r=>({n:r.n,t:r.t,need:r.need,ing:r.ing})),sec:state.sec,rem:state.rem,debts:state.debts,shopCheck:state.shopChecked,hist:state.hist,lastKey:state.lastKey,goal:state.goal,aim:state.aim,caps:state.caps,freeAmt:state.freeAmt,favs:state.favs});
-const cycDoc=()=>({v:SCHEMA,pct:state.pct,used:state.used,tx:state.tx,extra:state.extra,modes:state.modes,open:state.open,xfer:state.xfer,nos:state.nos,carry:state.carry,free:state.free,planned:state.planned,inc:state.income,L:CY.L});
+const cycDoc=()=>({v:SCHEMA,pct:state.pct,used:state.used,tx:state.tx,extra:state.extra,modes:state.modes,open:state.open,xfer:state.xfer,nos:state.nos,carry:state.carry,free:state.free,planned:state.planned,inc:state.income,L:CY.L,wait:state.wait===null?undefined:state.wait});
 function syncCls(){return {saved:'ok',ready:'ok',saving:'',loading:'',off:'warn',slow:'warn',err:'bad'}[P.status]||'';}
 function syncText(){
  return '<span>'+syncInner()+'</span>';
@@ -2997,6 +3012,7 @@ function applyCyc(d){
  state.modes=d&&Array.isArray(d.modes)?d.modes.map(x=>({...x})):[];state.open={ew:d&&d.open&&d.open.ew?d.open.ew:0};state.xfer=d&&Array.isArray(d.xfer)?d.xfer.map(x=>({...x})):[];state.nos=d&&Array.isArray(d.nos)?d.nos.slice():[];
  state.free=d&&Array.isArray(d.free)?d.free.filter(Number.isInteger):[];state.planned=d&&Array.isArray(d.planned)?d.planned.map(x=>({...x})):[];
  if(d&&typeof d.pct==='number')state.pct=d.pct;
+ state.wait=d&&typeof d.wait==='boolean'?d.wait:null;
 }
 async function loadCycle(){
  const my=++P.tok;P.loaded=false;
@@ -3011,7 +3027,7 @@ async function loadCycle(){
  return true;
 }
 async function switchCycle(){
- clearTimeout(P.timer);P.timer=null;P.loaded=false;state.tx=[];state.extra=[];state.used=0;state.lockDraft=null;state.kd=null;state.modes=[];state.xfer=[];state.nos=[];state.open={ew:0};state.carry=0;state.free=[];state.planned=[];
+ clearTimeout(P.timer);P.timer=null;P.loaded=false;state.tx=[];state.extra=[];state.used=0;state.lockDraft=null;state.kd=null;state.modes=[];state.xfer=[];state.nos=[];state.open={ew:0};state.carry=0;state.free=[];state.planned=[];state.wait=null;
  try{if(await loadCycle()){render();touch();subCyc();}}catch(e){setSync('slow');}
 }
 /* pintasan ikon "Catat": buka lembar catat begitu aplikasi siap (setelah data dimuat dan PIN dibuka) */

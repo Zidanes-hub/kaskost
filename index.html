@@ -374,6 +374,7 @@ input[type=text],textarea{background:var(--surface-2);border-color:var(--line);b
 .dots{display:flex;gap:14px;justify-content:center;padding:8px}
 .dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line-strong)}
 .dots i.on{background:var(--accent);border-color:var(--accent)}
+.ob-top .dots{gap:6px;padding:0;justify-content:stretch}.ob-top .dots i{flex:1;width:auto;height:4px;border:0;border-radius:2px;background:var(--line)}.ob-top .dots i.on{background:var(--accent)}
 .lock{min-height:80vh;display:flex;flex-direction:column;justify-content:center;gap:14px}
 .aiidea{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:4px}
 .aiidea ol{margin:0;padding-left:20px;font-size:14px}
@@ -709,7 +710,13 @@ button.mkrow{font:inherit;color:inherit}
 .week li.now{background:rgba(253,253,253,.1)}
 .week li.buy{background:var(--accent);color:var(--accent-ink)}.week li.buy small{color:var(--accent-ink)}.week li.buy i{background:var(--accent-ink)}
 .week li.buy span{animation:bob 1.6s .8s ease-in-out 3}
-.week p{font-size:13.5px;text-align:center}.week p b{color:var(--accent)}
+.week p{font-size:14px;text-align:center}.week p b{color:var(--accent)}.week p span{display:block;font-size:12.5px}
+.week li.safe{background:#2FB586;color:#012A22}.week li.safe small{color:#012A22}.week li.safe i{background:transparent;animation:none}.week li.safe.now{background:#7DE0B8;box-shadow:0 0 0 2px #FDFDFD}
+.week li.plan{border:1px dashed rgba(125,224,184,.55)}.week li.plan i{background:transparent}
+.homesync{display:contents}.homesync .sync:not(.warn):not(.bad){display:none}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.bal-row{display:flex;align-items:center;justify-content:space-between;gap:10px}.bal-row .eye{flex:none}
+.balcard .row{flex-wrap:wrap}.balcard .eyebrow{white-space:nowrap}
 @keyframes wk{from{opacity:0;transform:translateY(8px)}}
 @keyframes wkbar{from{transform:scaleX(0)}}
 @keyframes bob{50%{transform:translateY(-3px)}}
@@ -739,8 +746,15 @@ button.mkrow{font:inherit;color:inherit}
 
 
 <style>
-.kt{position:relative;display:flex;flex-direction:column;gap:10px;min-width:0;margin:4px 0 16px}
+.kt{position:relative;display:flex;flex-direction:column;gap:10px;min-width:0;margin:4px 0 16px;scroll-margin-top:16px}
 .kt p{margin:0;font-size:13.5px;color:#C5D8D0}.kt p strong{color:#FDFDFD}
+.kt-mini{position:relative;margin:4px 0 14px}.kt-mini::before{content:"";position:absolute;left:18px;right:18px;bottom:-9px;height:40px;border-radius:0 0 22px 22px;background:#4ECB9F}
+.kt-mini button{position:relative;width:100%;display:grid;grid-template-columns:42px 1fr auto;gap:4px 10px;align-items:center;text-align:left;padding:12px 14px;border:1px solid rgba(253,253,253,.14);border-radius:24px;background:linear-gradient(160deg,#08694E,#013F32 60%,#012B23);color:#FDFDFD;font:inherit}
+.kt-mini button:active{transform:scale(.985)}
+.kt-mini img{width:42px;height:auto;grid-row:span 2}.kt-mini small{display:block;font-size:13px;color:#C5D8D0}.kt-mini .kt-big{display:block;font-size:24px}
+.kt-mini em{font-style:normal;font-weight:800;font-size:13px;padding:6px 12px;border-radius:999px;background:#E7FE25;color:#013F32}
+.kt-mini .kt-bar{grid-column:2/4}.kt-mini .kt-bar i{height:6px}
+.kt-close{min-height:44px;padding:0 14px;border:0;border-radius:999px;background:rgba(253,253,253,.12);color:#FDFDFD;font:inherit;font-weight:800}
 .kt-top{display:flex;align-items:center;gap:8px}.kt-lock{color:#E7FE25;overflow:visible}.kt-top h3{flex:1;font-size:17px;margin:0}.kt-top span{font-weight:800;font-size:15px;padding:4px 12px;border-radius:999px;background:rgba(253,253,253,.12)}
 .kt-big{font-size:38px;font-weight:800;line-height:1.05;color:#E7FE25;font-variant-numeric:tabular-nums}
 .kt-shackle{transition:transform .25s cubic-bezier(.3,1.6,.5,1)}.kt.dirty .kt-shackle{transform:translateY(-3px)}
@@ -758,7 +772,7 @@ button.mkrow{font:inherit;color:inherit}
 .kt-save{min-height:50px;border:0;border-radius:999px;background:#E7FE25;color:#013F32;font:inherit;font-weight:800;transition:background .25s,color .25s,transform .15s}
 .kt-save:active{transform:scale(.97)}.kt-save:disabled{background:rgba(253,253,253,.1);color:#C5D8D0}
 .kt .kt-save:not(:disabled){animation:ktnudge .4s ease-out}
-.kt-alt{align-self:center}.kt-stick{position:sticky;bottom:100px;z-index:5;width:100%}.kt-stick:disabled{background:#232D29}
+.kt-alt{align-self:center}.kt-stick{position:sticky;bottom:100px;z-index:5;width:100%}.kt-stick:disabled{position:static;background:#232D29}
 .kt-fund{display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid rgba(253,253,253,.14)}
 .kt-link{align-self:flex-start;min-height:44px;padding:0;border:0;background:transparent;color:#E7FE25;font:inherit;font-weight:700;text-decoration:underline}
 .kt-bar{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}.kt-bar i{height:9px;border-radius:999px;background:rgba(253,253,253,.16)}.kt-bar i.on{background:#E7FE25}
@@ -989,6 +1003,7 @@ const IC={
  plus:'<path d="M12 5v14M5 12h14"/>',
  pen:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>',
  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+ prev:'<path d="M15 5l-7 7 7 7"/>',
  back:'<path d="M21 5H9l-7 7 7 7h12z"/><path d="M13 9l5 6M18 9l-5 6"/>'
 };
 IC.eye='<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
@@ -1072,7 +1087,7 @@ const state={
  tx:buildSeed(),extra:[],bills:{},ob:false,sheet:null,
  hist:[],lastKey:null,goal:30,aim:0,carry:0,histTab:'now',reportPending:null,reportShown:false,caps:{warung:0,masak:0,kopi:0,delivery:0,lain:0},freeAmt:40000,favs:[],free:[],planned:[],histQ:'',importPending:null,
  modes:[],open:{ew:0},xfer:[],nos:[],debts:[],shopChecked:{},ideaOff:{},ai:null,lastW:'tunai',
- sec:{hide:false,pin:null},rem:{on:true,hour:21,shop:true},locked:false,pinBuf:'',lockUntil:0,tries:0
+ lockOpen:false,sec:{hide:false,pin:null},rem:{on:true,hour:21,shop:true},locked:false,pinBuf:'',lockUntil:0,tries:0
 };
 const nid=()=>Date.now()*1000+Math.floor(Math.random()*1000);
 const modeAt=d=>state.modes.find(m=>m.from<=d&&d<=m.to);
@@ -1276,6 +1291,7 @@ function updateEmergencyUI(){
 function moneyBlock(){
  return `<div class="field"><span class="lab">Uang bulanan dari orang tua</span>${stepper('income',state.income,50000,100000,5000000,rp)}</div>
  <div class="field"><span class="lab">Tanggal uang masuk tiap bulan</span>${stepper('payday',state.payday,1,1,31,v=>'tgl '+v)}
+ ${state.payday===NOW.getDate()?'<p class="hint">Periode ini mulai hari ini.</p>':`<button type="button" class="btn" data-act="payday-today">Uang masuk hari ini (tgl ${NOW.getDate()})</button>`}
  <p class="hint">Periode sekarang ${shortDate(CY.start)} sampai ${shortDate(dateOf(CY.L))} (${CY.L} hari). Bulan berikutnya dianggap masuk di tanggal yang sama${state.payday>28?', atau hari terakhir kalau bulannya lebih pendek':''}.</p></div>
  <div class="field"><span class="lab">Uang kost sudah dibayar terpisah?</span>
  <div class="seg" role="group" aria-label="Status kost"><button type="button" data-act="kost" data-v="1" aria-pressed="${state.kostLunas}">Sudah lunas</button><button type="button" data-act="kost" data-v="0" aria-pressed="${!state.kostLunas}">Belum</button></div>
@@ -1297,7 +1313,7 @@ function viewOnboard(){
   <h1>${titles[s]}</h1><p class="muted">${subs[s]}</p></div>${body}
   <div class="ob-actions">${s>0?'<button type="button" class="btn" data-act="back">Kembali</button>':''}
   <button type="button" class="btn primary" data-act="${s<2?'next':'finish'}">${s<2?'Lanjut':'Mulai pakai'}</button></div>
-  <p style="text-align:center"><button type="button" class="btn link" data-act="finish">Lewati, langsung lihat demo</button></p>`;
+  <p style="text-align:center"><button type="button" class="btn link" data-act="finish">${P.on?'Lewati, isi nanti':'Lewati, langsung lihat demo'}</button></p>`;
 }
 
 /* ---------- beranda ---------- */
@@ -1842,6 +1858,13 @@ async function closeOld(){
  state.reportPending={sm,plan:(d.planned||[]).filter(p=>p&&!p.paid&&p.amount>0).map(p=>({...p})),choice:sm.leftover>0?'carry':'save'};state.reportShown=false;
 }
 let _chk=false;
+/* kiriman baru masuk: periode dimulai hari ini */
+async function paydayToday(){
+ if(P.on&&P.loaded&&state.ob){clearTimeout(P.timer);P.timer=null;await flush();}
+ state.payday=NOW.getDate();CY=makeCycle(state.payday);state.day=realDayOf(CY);
+ if(P.on){state.lastKey=cycKey();await switchCycle();touch();}
+ render();toast('Periode baru mulai hari ini');
+}
 async function checkDay(){
  if(_chk)return;const n=new Date();
  if(n.toDateString()===NOW.toDateString())return;
@@ -2018,8 +2041,10 @@ function lockOpen(){
 function lockCard(c){
  const hide=state.sec.hide,M=v=>hide?'•••':rp(v),fund=lockFund(c),aim=state.aim,n=lockStreak(),x=lockView(c);
  const full=aim?Math.min(10,Math.floor(fund/aim*10)):0;
+ const bar=aim?`<span class="kt-bar" aria-hidden="true">${Array.from({length:10},(_,i)=>`<i class="${i<full?'on':''}" style="--i:${i}"></i>`).join('')}</span>`:'';
+ if(!state.lockOpen)return `<div class="kt-mini"><button type="button" data-act="lock-toggle" aria-expanded="false"><img src="dompet.webp" alt=""><span><small>Kunci Tabungan · ${x.pct}%</small><b class="kt-big" id="kt-amt">${M(c.locked)}</b></span><em>Lihat</em>${bar}</button></div>`;
  const note=state.used>0?`Sudah dibuka ${M(state.used)} periode ini.`:state.used<0?`Ditambah ${M(-state.used)} di luar persen.`:n?`${n} periode sebelumnya tidak dibuka.`:'';
- return `<section class="kt${x.d&&!hide?' dirty':''}" aria-label="Kunci Tabungan"><div class="kt-top">${lockSvg}<h3>Kunci Tabungan</h3><span id="kt-pct">${x.pct}%</span></div>
+ return `<section class="kt${x.d&&!hide?' dirty':''}" aria-label="Kunci Tabungan"><div class="kt-top">${lockSvg}<h3>Kunci Tabungan</h3><span id="kt-pct">${x.pct}%</span><button type="button" class="kt-close" data-act="lock-toggle" aria-expanded="true">Tutup</button></div>
   ${walletSvg(x,M)}
   <p class="kt-flow" id="kt-flow" aria-live="polite">${hide?'Tampilkan saldo untuk menggeser.':x.flow}</p>
   <input type="range" class="kt-range" id="kt-range" data-role="lock" min="0" max="${x.max}" step="1000" value="${x.v}" style="--fill:${x.fill}%" aria-label="Saldo terkunci" ${hide||!x.max?'disabled':''}>
@@ -2034,7 +2059,7 @@ function lockFx(fromLock,fromSaldo){
  if(state.sec.hide||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
  const c=calc(),tween=(sel,a,b)=>{const el=$(sel);if(!el||a===b)return;let t0;const step=t=>{t0=t0||t;const k=Math.min(1,(t-t0)/800),e=1-Math.pow(1-k,3);el.textContent=rp(Math.round(a+(b-a)*e));if(k<1&&el.isConnected)requestAnimationFrame(step);};el.textContent=rp(a);requestAnimationFrame(step);};
  tween('#kt-amt',fromLock,c.locked);if(fromSaldo!=null)tween('.balcard .bal-big',fromSaldo,c.saldo);
- const card=$('section.kt');if(card)card.classList.add('sealed');setTimeout(()=>card.classList.remove('sealed'),900);
+ const card=$('section.kt');if(card){card.classList.add('sealed');setTimeout(()=>card.classList.remove('sealed'),900);}
 }
 function viewHome(){
  const c=calc(),hide=state.sec.hide;
@@ -2043,12 +2068,11 @@ function viewHome(){
  const f=c.txs.length?ML.forecast(c):null;
  const mlT=!f?'Prediksi saldo belum siap':hide?'Lihat prediksi saldo':f.left>0?`Sisa ±${rb(f.left)} di akhir periode`:'Saldo diperkirakan tidak cukup';
  const todays=c.todays.slice().reverse(),more=!!state.homeMore;
- return `${syncHTML()}<header class="top tophome"><div class="col"><h1>${dayName(state.day)}</h1><span class="hint">Hari ke-${state.day} dari ${CY.L} · kiriman ${shortDate(CY.next)}</span></div>
-  <button type="button" class="icon-btn eye" data-act="hide-bal" aria-label="${hide?'Tampilkan saldo':'Sembunyikan saldo'}">${ic(hide?'eyeoff':'eye','sm')}</button></header>
+ return `<h1 class="vh">Beranda</h1><div class="homesync">${syncHTML()}</div>
  ${week}
  ${modeBanner(c)}${remindCards(c,true)}
  <div class="hero-stack"><section class="card balcard"><div class="row"><span class="eyebrow">Saldo operasional</span><span class="pill ${c.status.tone} sm">${c.status.text}</span></div>
-  <span class="bal-big" style="${c.saldo<0?'color:var(--bad)':''}">${M(c.saldo)}</span>
+  <div class="bal-row"><span class="bal-big" style="${c.saldo<0?'color:var(--bad)':''}">${M(c.saldo)}</span><button type="button" class="icon-btn eye" data-act="hide-bal" aria-label="${hide?'Tampilkan saldo':'Sembunyikan saldo'}">${ic(hide?'eyeoff':'eye','sm')}</button></div>
   <span class="hint">Aman hari ini <b style="color:#E7FE25">${range}</b> · terpakai ${hide?'•••':rb(c.T)}</span>
   <div class="actions"><button type="button" class="act" data-act="open-choose"><span class="circ">${ic('plus')}</span>Catat</button><button type="button" class="act" data-act="nav" data-k="plan"><span class="circ">${ic('bag')}</span>Belanja</button><button type="button" class="act" data-act="open-bill"><span class="circ">${ic('list')}</span>Tagihan</button></div></section></div>
  ${lockCard(c)}
@@ -2273,9 +2297,9 @@ function weekStrip(sh,lastD){
  const nm=d=>d===state.day?'hari ini':DAYS[dateOf(d).getDay()];
  const cells=Array.from({length:7},(_,n)=>{const d=state.day+n,dt=dateOf(d),buy=d===shop,safe=d<=have,later=!safe&&d<=until;
   return `<li class="${[n?'':'now',safe?'safe':later?'plan':'',buy?'buy':''].join(' ')}" style="--n:${n}" aria-label="${DAYS[dt.getDay()]} ${dt.getDate()}${buy?', belanja':''}${safe?', bahan aman':''}"><small>${DAYS[dt.getDay()].slice(0,3)}</small><b>${dt.getDate()}</b><span>${buy?ic('bag','sm'):''}</span><i></i></li>`;}).join('');
- const stok=count>0?`Stok cukup <b>${count} hari</b> (sampai ${nm(have)})`:'Stok <b>belum cukup</b> untuk masak hari ini';
- const msg=stok+(due?`<br>Belanja hari ini, aman sampai <b>${nm(until)}</b>`:shop?`<br>Belanja <b>${nm(shop)}</b>`:'');
- return `<section class="card week"><ul>${cells}</ul><p>${msg}</p></section>`;
+ const msg=count>0?`Aman <b>${count} hari</b>, sampai ${nm(have)}${shop&&!due?`. Belanja ${nm(shop)}`:''}`:due?`<b>Belanja hari ini</b>, aman sampai ${nm(until)}`:'Stok <b>belum cukup</b> untuk hari ini';
+ const next=Math.round((CY.next-dateOf(state.day))/864e5);
+ return `<section class="card week"><ul>${cells}</ul><p>${msg}<span class="hint">Kiriman ${next>0?next+' hari lagi':'hari ini'}</span></p></section>`;
 }
 const stockStep=k=>{const q=RECIPES.flatMap(r=>r.ing.filter(x=>x[0]===k).map(x=>x[1]));return q.length?Math.min(...q):(ING[k].step||1);};
 function stockCard(){
@@ -2355,7 +2379,7 @@ function viewPlan(){
 const card=h=>`<section class="card">${h}</section>`;
 const SETCATS=[
  ['akun','Akun','Profil dan keluar','user',()=>acctCard()],
- ['uang','Uang dan dompet','Pemasukan, tagihan, dompet','wallet',()=>incomeCard()+walletSetCard()+card(moneyBlock())],
+ ['uang','Uang dan dompet','Pemasukan, tagihan, dompet','wallet',()=>card(moneyBlock())+incomeCard()+walletSetCard()],
  ['target','Kunci Tabungan','Persen dan target','shield',()=>{if(!state.kd)state.kd={pct:state.pct,goal:state.goal,aim:state.aim};const k=state.kd,dirty=k.pct!==state.pct||k.goal!==state.goal||k.aim!==state.aim;
   return card(emergencyBlock()+(state.used?`<p class="hint">${state.used>0?'Sudah dibuka':'Ditambah'} ${rp(Math.abs(state.used))} periode ini, ikut diperhitungkan.</p>`:''))+targetCard()+`<button type="button" class="kt-save kt-stick" data-act="kd-save" ${dirty?'':'disabled'}>${dirty?'Simpan':'Tersimpan'}</button>`;}],
  ['batas','Batas dan rencana','Mode, batas, hari bebas','list',()=>modeCard()+capsCard()+freeCard()+planCard()],
@@ -2366,7 +2390,7 @@ const SETCATS=[
 ];
 function viewSet(){
  const c=SETCATS.find(x=>x[0]===state.setCat);
- if(c)return `<header class="top set-top"><button type="button" class="xbtn" data-act="set-back" aria-label="Kembali">${ic('back')}</button><h1>${c[1]}</h1></header>${c[4]()}`;
+ if(c)return `<header class="top set-top"><button type="button" class="xbtn" data-act="set-back" aria-label="Kembali">${ic('prev')}</button><h1>${c[1]}</h1></header>${c[4]()}`;
  return `<header class="top"><div class="col"><h1>Atur</h1></div>${standalone()?'':'<button type="button" class="btn sm" data-act="pasang">Pasang aplikasi</button>'}</header>
  ${state.pasangHint&&!standalone()?'<p class="hint">Di Chrome: ketuk menu ⋮ di kanan atas, lalu pilih "Tambahkan ke layar utama" atau "Instal aplikasi".</p>':''}
  <nav class="card set-menu" aria-label="Kategori pengaturan">${SETCATS.map(x=>`<button type="button" class="set-row" data-act="set-open" data-k="${x[0]}">${ic(x[3])}<span><b>${x[1]}</b><small>${x[2]}</small></span><i aria-hidden="true">›</i></button>`).join('')}</nav>
@@ -2621,17 +2645,19 @@ document.addEventListener('click',e=>{
  else if(a==='meals'){state.meals=+b.dataset.m;render();}
  else if(a==='kost'){state.kostLunas=b.dataset.v==='1';render();}
  else if(a==='step'){const v=getPath(b.dataset.path)+ +b.dataset.d;setPath(b.dataset.path,Math.min(+b.dataset.max,Math.max(+b.dataset.min,v)));if(b.dataset.path==='payday'){CY=makeCycle(state.payday);state.day=realDayOf(CY);if(P.on){state.lastKey=cycKey();switchCycle();}}render();}
+ else if(a==='payday-today'){paydayToday();}
  else if(a==='preset'){if(state.kd){state.kd.pct=+b.dataset.p;render();}else{state.pct=+b.dataset.p;updateEmergencyUI();}}
  else if(a==='kd-save'){const k=state.kd,c=calc();if(!k)return;const same=k.pct===state.pct;
   state.pct=k.pct;state.goal=k.goal;state.aim=k.aim;const E=Math.round(incomeNow()*state.pct/100/1000)*1000;if(state.used>E)state.used=E;
   state.kd=null;state.lockDraft=null;if(history.state&&history.state.set)history.replaceState(null,'');state.setCat=null;state.nav='home';render();
-  const el=$('section.kt');if(el){el.scrollIntoView({block:'center'});lockFx(same?c.locked:0,null);}toast('Kunci Tabungan tersimpan');}
+  const el=$('.kt-mini,section.kt');if(el){el.scrollIntoView({block:'center'});lockFx(same?c.locked:0,null);}toast('Kunci Tabungan tersimpan');}
+ else if(a==='lock-toggle'){state.lockOpen=!state.lockOpen;state.lockDraft=null;render();const el=$('.kt-mini,section.kt');if(el)el.scrollIntoView({block:state.lockOpen?'start':'center'});}
  else if(a==='lock-alt'){if(Date.now()-(+b.dataset.armed||0)<4000){b.dataset.armed=0;if(DW)DW.go();}else{b.dataset.armed=Date.now();b.textContent='Ketuk sekali lagi untuk membuka';setTimeout(()=>{if(b.isConnected)b.textContent='Tidak bisa menggeser?';},4000);}}
  else if(a==='lock-save'){const c=calc(),x=lockView(c);if(x.d<=0)return;const prev=state.used;state.used=prev-x.d;state.lockDraft=null;render();lockFx(c.locked,c.saldo);
   toast(rp(x.d)+' ikut dikunci',()=>{state.used=prev;render();});}
  else if(a==='set-open'){state.setCat=b.dataset.k;history.pushState({set:1},'');render();window.scrollTo(0,0);}
  else if(a==='set-back'){if(history.state&&history.state.set)history.back();else{state.kd=null;state.setCat=null;render();window.scrollTo(0,0);}}
- else if(a==='nav'){if(history.state&&history.state.set)history.replaceState(null,'');state.setCat=null;state.kd=null;state.lockDraft=null;state.nav=b.dataset.k;render();window.scrollTo(0,0);}
+ else if(a==='nav'){if(history.state&&history.state.set)history.replaceState(null,'');state.setCat=null;state.kd=null;state.lockDraft=null;state.lockOpen=false;state.nav=b.dataset.k;render();window.scrollTo(0,0);}
  else if(a==='redo'){state.screen='onboard';state.step=0;render();window.scrollTo(0,0);}
  else if(a==='clear'){state.tx=[];state.used=0;state.stock={};state.shopLog=[];render();toast('Data contoh dihapus');}
  else if(a==='add'){

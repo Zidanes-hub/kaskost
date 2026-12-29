@@ -1793,7 +1793,7 @@ const fileStem=()=>'kaskost-'+isoOf(CY.start);
 const keyDate=k=>new Date(+k.slice(1,5),+k.slice(5,7)-1,+k.slice(7,9));
 function summarize(d,key){
  const kd=keyDate(key),cy=makeCycle(state.payday,kd);
- const L=d.L||cy.L,inc0=d.inc||state.income,pct=typeof d.pct==='number'?d.pct:state.pct;
+ const L=Math.min(d.L||cy.L,Math.round((cy.next-kd)/864e5)),inc0=d.inc||state.income,pct=typeof d.pct==='number'?d.pct:state.pct;
  const tx=d.tx||[],extra=sum((d.extra||[]).map(x=>x.amount)),carry=d.carry||0,used=d.used||0;
  const income=inc0+extra,E=Math.round(income*pct/100/1000)*1000;
  const real=tx.filter(t=>!t.fromStock),spent=sum(real.map(t=>t.amount));
@@ -1861,8 +1861,12 @@ let _chk=false;
 /* kiriman baru masuk: periode dimulai hari ini */
 async function paydayToday(){
  if(P.on&&P.loaded&&state.ob){clearTimeout(P.timer);P.timer=null;await flush();}
+ const prev=cycKey();
  state.payday=NOW.getDate();CY=makeCycle(state.payday);state.day=realDayOf(CY);
- if(P.on){state.lastKey=cycKey();await switchCycle();touch();}
+ if(P.on){
+  /* sama seperti ganti periode biasa: periode lama diringkas dulu */
+  state.lastKey=state.ob?(state.lastKey||prev):cycKey();await switchCycle();await closeOld();touch();
+ }
  render();toast('Periode baru mulai hari ini');
 }
 async function checkDay(){
@@ -2529,7 +2533,7 @@ function renderSheet(){
   const ch=pend?pend.choice:sm.choice;
   inner=`<div class="sheet-head"><h2>${pend?'Periode selesai':'Ringkasan periode'}</h2><button type="button" class="xbtn" data-act="close" aria-label="Tutup">${ic('x')}</button></div>
   ${reportHTML(sm,prev)}
-  ${pend?`${sm.leftover>0?`<div class="field"><span class="lab">Sisa operasional ${rp(sm.leftover)}, mau diapakan?</span><div class="chips" role="group"><button type="button" class="chip" data-act="report-choice" data-v="carry" aria-pressed="${ch==='carry'}">Bawa ke periode baru</button><button type="button" class="chip" data-act="report-choice" data-v="save" aria-pressed="${ch==='save'}">Tabung saja</button></div><span class="hint">Dibawa: menambah anggaran periode baru. Ditabung: dihitung sebagai tabungan dan tidak bisa dibelanjakan.</span></div>`:'<p class="hint">Tidak ada sisa operasional yang dibawa.</p>'}<button type="button" class="btn primary full" data-act="confirm-report">Mulai periode baru</button>`:(ch?`<p class="hint">Sisa periode ini ${ch==='carry'?'dibawa ke periode berikutnya':'ditabung'}.</p>`:'')}`;
+  ${pend?`${sm.leftover>0?`<div class="field"><span class="lab">Sisa operasional ${rp(sm.leftover)}, mau diapakan?</span><div class="chips" role="group"><button type="button" class="chip" data-act="report-choice" data-v="carry" aria-pressed="${ch==='carry'}">Bawa ke periode baru</button><button type="button" class="chip" data-act="report-choice" data-v="save" aria-pressed="${ch==='save'}">Tabung saja</button></div><span class="hint">Dibawa: menambah anggaran periode baru. Ditabung: dihitung sebagai tabungan dan tidak bisa dibelanjakan.</span></div>`:'<p class="hint">Tidak ada sisa operasional yang dibawa.</p>'}<button type="button" class="btn primary full" data-act="confirm-report">Mulai periode baru</button><button type="button" class="btn link" data-act="report-skip">Catatan lama cuma percobaan, jangan dihitung</button>`:(ch?`<p class="hint">Sisa periode ini ${ch==='carry'?'dibawa ke periode berikutnya':'ditabung'}.</p>`:'')}`;
  }
  const _ps=root.querySelector('.sheet'),_st=_ps?_ps.scrollTop:0,_an=SHEET_NEW;SHEET_NEW=false;
  root.innerHTML=`<div class="scrim${_an?' anim':''}" data-act="scrim"><div class="sheet${sh.mode==='add'?' add':sh.mode==='ing'?' ingf':''}" role="dialog" aria-modal="true">${inner}</div></div>`;
@@ -2843,6 +2847,7 @@ document.addEventListener('click',e=>{
   let moved=0;(rpd.plan||[]).forEach(p=>{if(state.planned.some(x=>x.id===p.id))return;const od=fromIso(sm.start);od.setDate(od.getDate()+p.day-1);const nd=Math.min(CY.L,Math.max(1,Math.round((od-CY.start)/864e5)+1));state.planned.push({...p,day:nd,carried:true});moved++;});
   state.lastKey=cycKey();state.reportPending=null;closeSheet();render();toast((ch==='carry'?'Sisa dibawa ke periode baru':'Periode baru dimulai')+(moved?' · '+moved+' rencana ikut dibawa':''));
  }
+ else if(a==='report-skip'){if(!state.reportPending)return;state.lastKey=cycKey();state.reportPending=null;closeSheet();render();toast('Periode baru dimulai dari nol');}
  else if(a==='sync-retry')initP();
  else if(a==='pw-open'){if(window.KKAuth)window.KKAuth.changePassword();}
  else if(a==='logout'){if(!P.lo){P.lo=true;render();setTimeout(()=>{if(P.lo){P.lo=false;render();}},4000);}else{P.lo=false;logout();}}

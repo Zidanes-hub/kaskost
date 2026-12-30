@@ -792,6 +792,7 @@ button.mkrow{font:inherit;color:inherit}
 .waitcard{background:#013F32;color:#FDFDFD;display:grid;gap:10px}.waitcard h3{font-size:19px}.waitcard p{margin:0;font-size:14px;line-height:1.5}.waitcard .btn{background:#E7FE25;color:#013F32;border-color:#E7FE25}
 .kr-tag{align-self:flex-start;font-size:13px;line-height:1.4;padding:7px 11px;border-radius:12px;background:rgba(231,254,37,.14);color:#E7FE25}.kr-tag.off{background:none;border:1px dashed rgba(253,253,253,.45);color:#FDFDFD}
 .kr-undo{align-self:flex-start;background:none;border:0;padding:6px 0;min-height:36px;color:#FDFDFD;text-decoration:underline;font:inherit;font-size:13px}
+.waitcard .lab{color:#FDFDFD}.waitcard .stepper output{color:#FDFDFD}
 .kr-box{display:flex;align-items:baseline;gap:8px;border-bottom:2px solid #E7FE25;padding-bottom:4px}.kr-box span{font-weight:700;opacity:.7}.kr-box input{border:0;background:none;color:#FDFDFD;font:700 30px var(--display);width:100%;min-width:0;padding:0;outline:none}.kr-box:focus-within{border-bottom-width:3px}
 .wal-total{font-size:34px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 </style>
@@ -1897,7 +1898,8 @@ async function closeOld(){
  const d=snap.exists?snap.data():{};
  /* pilihan dompet kiriman ikut ke periode baru */
  const po=d.open||{};if(!state.open.ew&&!state.open.rk)state.open=cleanOpen({...state.open,ew:po.ew,rk:po.rk});
- if(!(d.tx&&d.tx.length)&&!(d.extra&&d.extra.length)){
+ const moved=state.movedOut;state.movedOut=false;
+ if(!moved&&!(d.tx&&d.tx.length)&&!(d.extra&&d.extra.length)){
   /* periode kosong: sisa dan rencananya tetap ikut, jangan hilang */
   if(d.carry){state.carry=(state.carry||0)+d.carry;state.open=cleanOpen({...state.open,crk:po.crk,cew:po.cew});}
   if(d.planned&&d.planned.length)state.planned=state.planned.concat(d.planned.filter(p=>p&&!p.paid));
@@ -2117,27 +2119,40 @@ function lockFx(fromLock,fromSaldo){
 const isEarly=()=>EARLY.includes(isoOf(CY.start));
 const kirimMonth=()=>MONTHS_L[(isEarly()?stdCycle(state.payday,CY.start).next:CY.start).getMonth()];
 const daysToPay=()=>Math.round((CY.next-dateOf(state.day))/864e5);
+/* berapa hari ke belakang tanggal masuk boleh dipilih: sejauh H-5, dan tetap sesudah awal periode berjalan */
+const krMaxBack=()=>Math.max(0,Math.min(5-daysToPay(),state.day-2));
+function krDateRow(){
+ const max=krMaxBack();if(!max)return '';
+ const back=Math.min(state.krBack||0,max),d=dateOf(state.day-back);
+ const btn=(n,l,t,off)=>`<button type="button" data-act="kr-day" data-d="${n}" aria-label="${l}" ${off?'disabled':''}>${t}</button>`;
+ return `<div class="field"><span class="lab">Masuk tanggal</span><div class="stepper wide" role="group" aria-label="Tanggal masuk">${btn(1,'Hari sebelumnya','−',back>=max)}<output>${back?'':'Hari ini · '}${d.getDate()} ${MONTHS[d.getMonth()]}</output>${btn(-1,'Hari berikutnya','+',!back)}</div></div>`;
+}
 /* kartu tanya kiriman: mulai H-5, atau saat periode sudah ganti tapi uang belum dikonfirmasi */
 function waitCard(){
  const soon=!state.wait&&P.on&&state.ob&&daysToPay()>0&&daysToPay()<=5;
  if(!state.wait&&!soon)return '';
  const amt=state.krAmt==null?state.income:state.krAmt,month=soon?MONTHS_L[CY.next.getMonth()]:kirimMonth();
- const hint=soon?'Kalau sudah diterima, periode baru mulai hari ini dan uangnya langsung bisa dipakai.':`Uang ini belum dihitung. Jatahmu sekarang cuma dari uang yang sudah ada${state.carry?`, yaitu sisa periode lalu ${M(state.carry)}`:''}.`;
- return `<section class="card waitcard"><h3>Kiriman ${month} sudah masuk?</h3><p>${hint}</p><label class="kr-box"><span>Rp</span><input id="kr-a" inputmode="numeric" autocomplete="off" value="${num(amt)}" aria-label="Jumlah kiriman"></label><button type="button" class="btn primary" id="kr-save" data-act="money-in" ${amt>0?'':'disabled'}>Sudah masuk</button></section>`;
+ const hint=soon?'Kalau sudah diterima, periode baru mulai di tanggal masuknya dan uangnya langsung bisa dipakai.':`Uang ini belum dihitung. Jatahmu sekarang cuma dari uang yang sudah ada${state.carry?`, yaitu sisa periode lalu ${M(state.carry)}`:''}.`;
+ return `<section class="card waitcard"><h3>Kiriman ${month} sudah masuk?</h3><p>${hint}</p><label class="kr-box"><span>Rp</span><input id="kr-a" inputmode="numeric" autocomplete="off" value="${num(amt)}" aria-label="Jumlah kiriman"></label>${soon?krDateRow():''}<button type="button" class="btn primary" id="kr-save" data-act="money-in" ${amt>0?'':'disabled'}>Sudah masuk</button></section>`;
 }
 function kirimTag(){
  if(!state.ob)return '';
  if(state.wait)return `<span class="kr-tag off">Belum termasuk kiriman ${kirimMonth()}</span>`;
- const undo=P.on&&isEarly()&&state.day===1&&!state.tx.length&&!state.extra.length&&!state.xfer.length;
+ const undo=P.on&&isEarly()&&state.day<=5&&!state.tx.length&&!state.extra.length&&!state.xfer.length;
  return `<span class="kr-tag">✓ Termasuk kiriman ${kirimMonth()} <b>${M(baseIn())}</b></span>${undo?'<button type="button" class="kr-undo" data-act="money-undo">Salah tekan? Batalkan</button>':''}`;
 }
 /* kiriman datang sebelum tanggalnya: periode baru mulai hari ini sampai tanggal kiriman sesudahnya */
-async function moneyEarly(amt){
+async function moneyEarly(amt,back){
  clearTimeout(P.timer);P.timer=null;await flush();
- const prev=cycKey();
- EARLY=EARLY.concat([isoOf(dateOf(state.day))]);CY=makeCycle(state.payday);state.day=realDayOf(CY);
+ const prev=cycKey(),from=state.day-back,start=dateOf(from);
+ /* catatan sejak uangnya masuk ikut pindah ke periode baru */
+ const moved={};['tx','extra','xfer'].forEach(k=>{moved[k]=state[k].filter(x=>x.day>=from);state[k]=state[k].filter(x=>x.day<from);});
+ if(moved.tx.length||moved.extra.length||moved.xfer.length){state.movedOut=true;await flush();}
+ EARLY=EARLY.concat([isoOf(start)]);CY=makeCycle(state.payday);state.day=realDayOf(CY);
  state.lastKey=state.lastKey||prev;await switchCycle();
- state.wait=false;state.got=amt;state.carry=0;await closeOld();touch();render();toast(rp(amt)+' masuk. Periode baru mulai hari ini');
+ state.wait=false;state.got=amt;state.carry=0;
+ ['tx','extra','xfer'].forEach(k=>moved[k].forEach(x=>{if(!state[k].some(y=>y.id===x.id))state[k].push({...x,day:x.day-from+1});}));
+ await closeOld();touch();render();toast(rp(amt)+' masuk. Periode mulai '+start.getDate()+' '+MONTHS[start.getMonth()]);
 }
 async function moneyUndo(){
  if(!isEarly())return;
@@ -2741,7 +2756,8 @@ document.addEventListener('click',e=>{
  else if(a==='step'){const v=(getPath(b.dataset.path)||0)+ +b.dataset.d;setPath(b.dataset.path,Math.min(+b.dataset.max,Math.max(+b.dataset.min,v)));if(b.dataset.path==='payday'){CY=makeCycle(state.payday);state.day=realDayOf(CY);if(P.on){state.lastKey=cycKey();switchCycle();}}render();}
  else if(a==='payday-today'){paydayToday();}
  else if(a==='money-in'){const amt=state.krAmt==null?state.income:state.krAmt;if(!(amt>0))return;state.krAmt=null;
-  if(state.wait){state.wait=false;state.got=amt;render();toast(rp(amt)+' dihitung sekarang',()=>{state.wait=true;state.got=null;render();});}else{b.disabled=true;moneyEarly(amt);}}
+  if(state.wait){state.wait=false;state.got=amt;render();toast(rp(amt)+' dihitung sekarang',()=>{state.wait=true;state.got=null;render();});}else{b.disabled=true;const back=Math.min(state.krBack||0,krMaxBack());state.krBack=0;moneyEarly(amt,back);}}
+ else if(a==='kr-day'){state.krBack=Math.max(0,Math.min(krMaxBack(),(state.krBack||0)+ +b.dataset.d));render();}
  else if(a==='money-undo'){b.disabled=true;moneyUndo();}
  else if(a==='preset'){if(state.kd){state.kd.pct=+b.dataset.p;render();}else{state.pct=+b.dataset.p;updateEmergencyUI();}}
  else if(a==='kd-save'){const k=state.kd,c=calc();if(!k)return;const same=k.pct===state.pct;
@@ -3116,7 +3132,7 @@ async function loadCycle(){
  return true;
 }
 async function switchCycle(){
- clearTimeout(P.timer);P.timer=null;P.loaded=false;state.tx=[];state.extra=[];state.used=0;state.lockDraft=null;state.kd=null;state.modes=[];state.xfer=[];state.nos=[];state.open={ew:0};state.carry=0;state.free=[];state.planned=[];state.wait=null;state.got=null;state.krAmt=null;
+ clearTimeout(P.timer);P.timer=null;P.loaded=false;state.tx=[];state.extra=[];state.used=0;state.lockDraft=null;state.kd=null;state.modes=[];state.xfer=[];state.nos=[];state.open={ew:0};state.carry=0;state.free=[];state.planned=[];state.wait=null;state.got=null;state.krAmt=null;state.krBack=0;
  try{if(await loadCycle()){render();touch();subCyc();}}catch(e){setSync('slow');}
 }
 /* pintasan ikon "Catat": buka lembar catat begitu aplikasi siap (setelah data dimuat dan PIN dibuka) */

@@ -274,16 +274,17 @@ input[type=text],textarea{background:var(--surface-2);border-color:var(--line);b
 .act{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted);font-size:12.5px;font-weight:600;min-height:44px}
 .act .circ{width:56px;height:56px;border-radius:50%;background:var(--surface-3);display:grid;place-items:center;color:var(--fg)}
 /* daftar transaksi */
-.tx{display:grid;grid-template-columns:44px minmax(0,1fr) auto 32px;gap:2px 10px;align-items:center;background:var(--surface-2);border-radius:20px;padding:10px 4px 10px 10px;border-top:0}
+.tx{display:grid;grid-template-columns:36px minmax(0,1fr) 32px;gap:2px 10px;align-items:center;background:var(--surface-2);border-radius:18px;padding:8px 4px 8px 10px;border-top:0}
 .tx .nm{overflow-wrap:break-word}
 .tx .del{width:32px}
 .tx+.tx{margin-top:8px}
 .tx:first-child{border-top:0}
-.tx .av{grid-row:1 / span 2;grid-column:1;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--c)}
-.tx .col{grid-row:1 / span 2;grid-column:2}
-.tx .amt{grid-column:3}
+.tx .av{grid-row:1 / span 2;grid-column:1;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--c)}
+.tx .col{grid-row:1 / span 2;grid-column:2;gap:2px}
+.tx .line{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 8px}
+.tx .line .amt{margin-left:auto;white-space:nowrap}
 .tx .amt.pos{color:var(--accent);font-size:13px}
-.tx .del{grid-column:4}
+.tx .del{grid-column:3}
 .daygroup .tx{margin-top:0}
 .daygroup .tx+.tx,.daygroup .dayhead+.tx{margin-top:8px}
 .daygroup .dayhead+.tx{margin-top:0}
@@ -794,6 +795,8 @@ button.mkrow{font:inherit;color:inherit}
 .kr-undo{align-self:flex-start;background:none;border:0;padding:6px 0;min-height:36px;color:#FDFDFD;text-decoration:underline;font:inherit;font-size:13px}
 .waitcard .lab{color:#FDFDFD}.waitcard .stepper output{color:#FDFDFD}
 .kr-box{display:flex;align-items:baseline;gap:8px;border-bottom:2px solid #E7FE25;padding-bottom:4px}.kr-box span{font-weight:700;opacity:.7}.kr-box input{border:0;background:none;color:#FDFDFD;font:700 30px var(--display);width:100%;min-width:0;padding:0;outline:none}.kr-box:focus-within{border-bottom-width:3px}
+.daybtn{width:100%;background:none;border:0;border-bottom:1px solid rgba(253,253,253,.1);color:inherit;font:inherit;text-align:left;min-height:52px;display:flex;align-items:center;gap:12px;padding:0;cursor:pointer}.daybtn h3{flex:1}
+.daybtn .chev{width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);opacity:.7;margin:0 4px 3px}.daybtn[aria-expanded="true"] .chev{transform:rotate(225deg);margin-bottom:-4px}
 .wal-total{font-size:34px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 </style>
 
@@ -1645,7 +1648,9 @@ function histGroupsHTML(){
  if(q)txs=txs.filter(t=>[t.note,t.cat,TYPES[t.type]&&TYPES[t.type].label].join(' ').toLowerCase().includes(q)||(/^\d+$/.test(qd)&&String(t.amount).includes(qd)));
  const byDay={};txs.forEach(t=>{byDay[t.day]=(byDay[t.day]||0)+t.amount;});
  const days=[...new Set(txs.map(t=>t.day))].sort((a,b)=>b-a);
- const g=days.map(d=>`<div class="daygroup"><div class="dayhead"><h3>${dayName(d)}</h3><span class="tot">${rp(byDay[d])}</span></div>${txs.filter(t=>t.day===d).slice().reverse().map(txRow).join('')}</div>`).join('');
+ /* tiap hari tertutup sampai diketuk; saat mencari semua hasil langsung terlihat */
+ const od=state.openDays||{};
+ const g=days.map(d=>{const open=!!q||!!od[d];return `<div class="daygroup"><button type="button" class="dayhead daybtn" data-act="day-open" data-day="${d}" aria-expanded="${open}"><h3>${dayName(d)}</h3><span class="tot">${rp(byDay[d])}</span><span class="chev" aria-hidden="true"></span></button>${open?txs.filter(t=>t.day===d).slice().reverse().map(txRow).join(''):''}</div>`;}).join('');
  return (q?`<p class="hint" role="status">${txs.length} catatan cocok · ${rp(sum(txs))}</p>`:'')+(g||`<p class="muted">${q?'Tidak ada yang cocok.':'Belum ada catatan.'}</p>`);
 }
 function validBackup(o){
@@ -2190,9 +2195,8 @@ function viewHome(){
   <p class="hint">Geser untuk melihat rentang aman menyempit di akhir bulan. Riwayat bulan ini adalah data contoh.</p></section>`;
 }
 function txRow(t){
- const ty=TYPES[t.type];
- return `<div class="tx"><span class="av" style="--c:var(${ty.color})">${ic(ty.icon,'sm')}</span><div class="col" data-act="edit" data-id="${t.id}" role="button" tabindex="0" aria-label="Ubah ${esc(t.note)}"><span class="nm">${esc(t.note)}</span><span class="sub"><span>${(t.type==='lain'||t.type==='tagihan')?esc(t.cat||'Lainnya'):ty.label}</span>${t.out?'<span class="pill r sm">Di atas kisaran</span>':''}</span></div>
- <span class="amt ${t.fromStock?'pos':''}">${t.fromStock?'Dari stok':'-'+rp(t.amount)}</span><button type="button" class="del" data-act="del" data-id="${t.id}" aria-label="Hapus ${esc(t.note)}">${ic('x','sm')}</button></div>`;
+ const ty=TYPES[t.type],amt=t.fromStock?'Dari stok':'-'+rp(t.amount);
+ return `<div class="tx"><span class="av" style="--c:var(${ty.color})">${ic(ty.icon,'sm')}</span><div class="col" data-act="edit" data-id="${t.id}" role="button" tabindex="0" aria-label="Ubah ${esc(t.note)}, ${amt}"><span class="nm">${esc(t.note)}</span><span class="line"><span class="sub"><span>${(t.type==='lain'||t.type==='tagihan')?esc(t.cat||'Lainnya'):ty.label}</span>${t.out?'<span class="pill r sm">Di atas kisaran</span>':''}</span><span class="amt ${t.fromStock?'pos':''}">${amt}</span></span></div><button type="button" class="del" data-act="del" data-id="${t.id}" aria-label="Hapus ${esc(t.note)}">${ic('x','sm')}</button></div>`;
 }
 const PIE_COLORS=[{c:'#E7FE25',t:'#013F32'},{c:'#FDFDFD',t:'#161616'},{c:'#7DE0B8',t:'#013F32'},{c:'#B6CF14',t:'#161616'},{c:'#2FB586',t:'#012A22'},{c:'#F2FFA0',t:'#013F32'},{c:'#A7BDB5',t:'#161616'}];
 function pieData(c){
@@ -2758,6 +2762,7 @@ document.addEventListener('click',e=>{
  else if(a==='money-in'){const amt=state.krAmt==null?state.income:state.krAmt;if(!(amt>0))return;state.krAmt=null;
   if(state.wait){state.wait=false;state.got=amt;render();toast(rp(amt)+' dihitung sekarang',()=>{state.wait=true;state.got=null;render();});}else{b.disabled=true;const back=Math.min(state.krBack||0,krMaxBack());state.krBack=0;moneyEarly(amt,back);}}
  else if(a==='kr-day'){state.krBack=Math.max(0,Math.min(krMaxBack(),(state.krBack||0)+ +b.dataset.d));render();}
+ else if(a==='day-open'){const d=b.dataset.day,od=state.openDays||(state.openDays={});od[d]=!od[d];$('#hist-list').innerHTML=histGroupsHTML();const n=document.querySelector(`[data-act="day-open"][data-day="${d}"]`);if(n)n.focus({preventScroll:true});}
  else if(a==='money-undo'){b.disabled=true;moneyUndo();}
  else if(a==='preset'){if(state.kd){state.kd.pct=+b.dataset.p;render();}else{state.pct=+b.dataset.p;updateEmergencyUI();}}
  else if(a==='kd-save'){const k=state.kd,c=calc();if(!k)return;const same=k.pct===state.pct;
@@ -3132,7 +3137,7 @@ async function loadCycle(){
  return true;
 }
 async function switchCycle(){
- clearTimeout(P.timer);P.timer=null;P.loaded=false;state.tx=[];state.extra=[];state.used=0;state.lockDraft=null;state.kd=null;state.modes=[];state.xfer=[];state.nos=[];state.open={ew:0};state.carry=0;state.free=[];state.planned=[];state.wait=null;state.got=null;state.krAmt=null;state.krBack=0;
+ clearTimeout(P.timer);P.timer=null;P.loaded=false;state.tx=[];state.extra=[];state.used=0;state.lockDraft=null;state.kd=null;state.modes=[];state.xfer=[];state.nos=[];state.open={ew:0};state.carry=0;state.free=[];state.planned=[];state.wait=null;state.got=null;state.krAmt=null;state.krBack=0;state.openDays={};
  try{if(await loadCycle()){render();touch();subCyc();}}catch(e){setSync('slow');}
 }
 /* pintasan ikon "Catat": buka lembar catat begitu aplikasi siap (setelah data dimuat dan PIN dibuka) */

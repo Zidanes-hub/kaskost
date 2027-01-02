@@ -1222,8 +1222,12 @@ function recommend(c){
 }
 
 /* ---------- rencana makan dan belanja ---------- */
+/* pelengkap boleh tidak ada; bahan yang dicoret dari daftar belanja tidak dipakai menyusun menu */
+const PELENGKAP={kecap:1,bumbu:1,minyak:1,sawi:1};
+const hasIng=(r,st)=>r.ing.every(([k,q])=>PELENGKAP[k]||(st[k]||0)+1e-9>=q);
+function planCooks(all){const sk=state.shopEdit.skip,ok=all.filter(r=>r.ing.every(([k,q])=>PELENGKAP[k]||!sk[k]||(state.stock[k]||0)+1e-9>=q));return ok.length?ok:all;}
 function buildPlan(c){
- const cooks=c.cooks,w=eff('warung');
+ const cooks=planCooks(c.cooks),w=eff('warung'),st={...state.stock};
  const cookAll=c.ideal/mealsFor(state.day)<w.med;
  const days=[],usage={};let prev=null;
  const last=Math.min(CY.L,state.day+6);
@@ -1233,7 +1237,9 @@ function buildPlan(c){
   for(let i=0;i<n;i++){
    if(!cookAll&&n>1&&i===n-1){slots.push({buy:true});continue;}
    let best=null,bs=1e12;
-   cooks.forEach(r=>{if(prev&&prev.n===r.n&&cooks.length>1)return;const sc=(usage[r.n]||0)*1500+ingCost(r);if(sc<bs){bs=sc;best=r;}});
+   const have=cooks.filter(r=>hasIng(r,st)),pool=have.length?have:cooks;
+   pool.forEach(r=>{if(prev&&prev.n===r.n&&pool.length>1)return;const sc=(usage[r.n]||0)*1500+ingCost(r);if(sc<bs){bs=sc;best=r;}});
+   best.ing.forEach(([k,q])=>{st[k]=Math.max(0,(st[k]||0)-q);});
    usage[best.n]=(usage[best.n]||0)+1;prev=best;slots.push({r:best});
   }
   days.push({d,slots});
@@ -1245,7 +1251,7 @@ function shopState(plan){
  let st={...state.stock},firstShort=null;
  plan.days.forEach(day=>day.slots.forEach(s=>{
   if(!s.r)return;
-  s.ready=s.r.ing.every(([k,q])=>(st[k]||0)+1e-9>=q);
+  s.ready=hasIng(s.r,st);
   if(!s.ready&&firstShort===null)firstShort={d:day.d,r:s.r};
   s.r.ing.forEach(([k,q])=>{st[k]=Math.max(0,(st[k]||0)-q);});
  }));
@@ -2940,7 +2946,7 @@ document.addEventListener('click',e=>{
  }
  else if(a==='cook'){
   const r=RECIPES.find(x=>x.n===b.dataset.r);if(!r)return;
-  const ready=r.ing.every(([k,q])=>(state.stock[k]||0)+1e-9>=q);
+  const ready=hasIng(r,state.stock);
   if(!ready){openSheet({mode:'add',type:'masak',amount:r500((r.min+r.max)/2),note:r.n,cat:'Belanja online'});toast('Bahan belum lengkap, dicatat sebagai beli per porsi');return;}
   r.ing.forEach(([k,q])=>{state.stock[k]=Math.max(0,Math.round(((state.stock[k]||0)-q)*1000)/1000);});
   state.tx.push({id:newId(),day:state.day,type:'masak',amount:0,fromStock:true,note:r.n,out:false});

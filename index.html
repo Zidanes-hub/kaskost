@@ -1405,7 +1405,7 @@ function acctCard(){
 }
 function incomeCard(){
  const ex=state.extra.slice().sort((a,b)=>b.day-a.day||b.id-a.id),exS=sum(ex.map(x=>x.amount));
- const rows=ex.map(x=>`<div class="tx"><span class="av" style="--c:var(--c3)">${ic('plus','sm')}</span><div class="col"><span class="nm">${esc(x.note)}</span><span class="sub"><span>${dayName(x.day)}</span></span></div><span class="amt pos">+${rp(x.amount)}</span><button type="button" class="del" data-act="del-extra" data-id="${x.id}" aria-label="Hapus ${esc(x.note)}">${ic('x','sm')}</button></div>`).join('');
+ const rows=ex.map(x=>`<div class="tx"><span class="av" style="--c:var(--c3)">${ic('plus','sm')}</span><div class="col"><span class="nm">${esc(x.note)}</span><span class="line"><span class="sub"><span>${dayName(x.day)}</span></span><span class="amt pos">+${rp(x.amount)}</span></span></div><button type="button" class="del" data-act="del-extra" data-id="${x.id}" aria-label="Hapus ${esc(x.note)}">${ic('x','sm')}</button></div>`).join('');
  return `<section class="card"><div class="row"><b>Uang masuk periode ini</b><span class="eyebrow">${rp(baseIn()+exS)}</span></div>
   <p class="hint">Uang bulanan ${state.wait?'belum masuk':rp(state.income)}${ex.length?` + tambahan ${rp(exS)}`:''}. Uang tambahan ikut dibagi: ${state.pct}% dikunci, sisanya menambah jatah harian, dan rentang aman ikut menyesuaikan.</p>
   ${rows}<button type="button" class="btn full" data-act="open-income">${ic('plus','sm')}Tambah uang tambahan</button></section>`;

@@ -2330,15 +2330,15 @@ function quickBase(){
   `<button type="button" class="q dash" data-act="add" data-type="lain">${ic('plus')}<span class="l">Lainnya</span><span class="h">Shopee dll.</span></button><button type="button" class="q dash" data-act="open-bill">${ic('plus')}<span class="l">Tagihan</span><span class="h">laundry, paket</span></button>`;
 }
 /* ---------- riwayat ---------- */
-/* 7 hari: batang dibagi warna per kategori; belanja bahan, tagihan, selisih jadi label di harinya */
-const WK_CATS=[['Makan','#E7FE25'],['Kopi / jajan','#FDFDFD'],['Transport','#7DE0B8'],['Kebutuhan','#B6CF14'],['Belanja online','#2FB586'],['Lainnya','#7C918A']];
-const wkCat=t=>t.type==='kopi'?'Kopi / jajan':TYPES[t.type].meal?'Makan':t.type==='lain'&&WK_CATS.some(c=>c[0]===t.cat)?t.cat:'Lainnya';
+/* 7 hari: batang dibagi warna per kategori, termasuk belanja bahan; tagihan dan selisih jadi label. Prediksi harian tetap tanpa belanja (NOD) */
+const WK_CATS=[['Makan','#E7FE25'],['Kopi / jajan','#FDFDFD'],['Transport','#7DE0B8'],['Kebutuhan','#B6CF14'],['Belanja online','#2FB586'],['Lainnya','#7C918A'],['Belanja bahan','#5AA9FF']];
+const wkCat=t=>t.type==='belanja'?'Belanja bahan':t.type==='kopi'?'Kopi / jajan':TYPES[t.type].meal?'Makan':t.type==='lain'&&WK_CATS.some(c=>c[0]===t.cat)?t.cat:'Lainnya';
 function weekCard(txs){
  const M=v=>state.sec.hide?'•••':rp(v),days=[],seen=new Set();
  for(let d=Math.max(1,state.day-6);d<=state.day;d++){
   const t=txs.filter(x=>x.day===d&&!x.fromStock),by={};
-  t.filter(x=>!NOD(x)).forEach(x=>{const k=wkCat(x);by[k]=(by[k]||0)+x.amount;seen.add(k);});
-  days.push({d,by,v:sum(Object.values(by)),big:[['belanja','Belanja bahan'],['tagihan','Tagihan'],['selisih','Selisih saldo']].map(([k,l])=>({l,v:sum(t.filter(x=>x.type===k))})).filter(x=>x.v>0)});
+  t.filter(x=>x.type!=='tagihan'&&x.type!=='selisih').forEach(x=>{const k=wkCat(x);by[k]=(by[k]||0)+x.amount;seen.add(k);});
+  days.push({d,by,v:sum(Object.values(by)),big:[['tagihan','Tagihan'],['selisih','Selisih saldo']].map(([k,l])=>({l,v:sum(t.filter(x=>x.type===k))})).filter(x=>x.v>0)});
  }
  const mx=Math.max(1,...days.map(x=>x.v)),cats=WK_CATS.filter(c=>seen.has(c[0]));
  return `<section class="card wk"><h3 style="font-size:17px">Pengeluaran ${days.length} hari</h3><div>${days.map(x=>{const dt=dateOf(x.d),tip=cats.filter(c=>x.by[c[0]]).map(c=>c[0]+' '+M(x.by[c[0]])).join(', ');return `<div class="wkr${x.d===state.day?' now':''}"><span class="wkd">${DAYS[dt.getDay()].slice(0,3)} ${dt.getDate()}</span><span class="wkt" role="img" aria-label="${tip||'Tidak ada'}">${x.v?`<span style="width:${Math.max(6,x.v/mx*100)}%">${cats.filter(c=>x.by[c[0]]).map(c=>`<i style="flex:${x.by[c[0]]};background:${c[1]}"></i>`).join('')}</span>`:''}</span><b class="num">${M(x.v)}</b></div>${x.big.map(g=>`<div class="wkc"><span>${g.l}</span><b class="num">${M(g.v)}</b></div>`).join('')}`;}).join('')}</div>
@@ -2459,7 +2459,7 @@ function viewHist(){
  const days=[...new Set(txs.map(t=>t.day))].sort((a,b)=>b-a);
  const groups=days.map(d=>{const items=txs.filter(t=>t.day===d).slice().reverse();
   return `<div class="daygroup"><div class="dayhead"><h3>${dayName(d)}</h3><span class="tot">${rp(byDay[d])}</span></div>${items.map(txRow).join('')}</div>`;}).join('');
- const dayV=d=>sum(txs.filter(t=>t.day===d&&!NOD(t))),last7=[];for(let d=Math.max(1,state.day-6);d<=state.day;d++)last7.push(dayV(d));
+ const dayV=d=>sum(txs.filter(t=>t.day===d&&!t.fromStock&&t.type!=='tagihan'&&t.type!=='selisih')),last7=[];for(let d=Math.max(1,state.day-6);d<=state.day;d++)last7.push(dayV(d));
  const mx7=Math.max(...last7,1),fast=usedPct>timePct+5;
  return `<header class="top"><div class="col"><span class="eyebrow">Periode ${shortDate(CY.start)} – ${shortDate(dateOf(CY.L))}</span><h1>Riwayat dan pola</h1></div></header>
  ${histTabs()}

@@ -794,6 +794,7 @@ button.mkrow{font:inherit;color:inherit}
 @keyframes ktnudge{50%{transform:scale(1.04)}}
 @media (prefers-reduced-motion:reduce){.kt,.kt *{animation:none!important;transition:none!important}.kt .dw-hint.on{opacity:1}}
 .skrow{display:flex;align-items:center;gap:10px;min-height:52px}.skpick{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:48px;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left}.skbox{width:26px;height:26px;flex:none;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;font-weight:800}.skpick[aria-pressed=true] .skbox{background:#E7FE25;border-color:#E7FE25;color:#013F32}.skrow .stepper{width:170px;flex:none}
+.wkr{display:grid;grid-template-columns:52px minmax(0,1fr) 92px;gap:10px;align-items:center;min-height:32px;font-size:13px}.wkd{color:var(--muted)}.wkt>span{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden}.wkt i{display:block;min-width:4px}.wkl{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12.5px;color:var(--muted)}.wkl span{display:flex;align-items:center;gap:6px}.wkl i{width:10px;height:10px;border-radius:3px}.wkr b{text-align:right}.wkr.now .wkd{color:inherit;font-weight:700}.wkc{display:flex;justify-content:space-between;gap:10px;margin:2px 0 6px 62px;padding:9px 12px;border-radius:12px;font-size:13px;background:color-mix(in srgb,#2FB586 22%,transparent)}
 .ckbox{display:flex;align-items:center;gap:10px;min-height:54px;padding:0 16px;border:1px solid var(--line);border-radius:16px;background:rgba(253,253,253,.06)}.ckbox:focus-within{border-color:#E7FE25}.ckbox span{flex:none;color:var(--muted);font-weight:700}.ckbox input{flex:1;width:100%;min-width:0;border:0;outline:none;padding:0;background:transparent;color:var(--fg);font:800 22px var(--display);text-align:left;text-align-last:left;font-variant-numeric:tabular-nums}.ckbox input::placeholder{font-size:15px;font-weight:500;color:var(--muted)}
 .kt-set{display:flex;flex-direction:column;gap:12px}.kt-head{gap:4px}.kt-head .kt-big{font-size:56px}
 .kt-seg{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:4px;background:rgba(253,253,253,.08);border-radius:999px}
@@ -2329,6 +2330,20 @@ function quickBase(){
   `<button type="button" class="q dash" data-act="add" data-type="lain">${ic('plus')}<span class="l">Lainnya</span><span class="h">Shopee dll.</span></button><button type="button" class="q dash" data-act="open-bill">${ic('plus')}<span class="l">Tagihan</span><span class="h">laundry, paket</span></button>`;
 }
 /* ---------- riwayat ---------- */
+/* 7 hari: batang dibagi warna per kategori; belanja bahan, tagihan, selisih jadi label di harinya */
+const WK_CATS=[['Makan','#E7FE25'],['Kopi / jajan','#FDFDFD'],['Transport','#7DE0B8'],['Kebutuhan','#B6CF14'],['Belanja online','#2FB586'],['Lainnya','#7C918A']];
+const wkCat=t=>t.type==='kopi'?'Kopi / jajan':TYPES[t.type].meal?'Makan':t.type==='lain'&&WK_CATS.some(c=>c[0]===t.cat)?t.cat:'Lainnya';
+function weekCard(txs){
+ const M=v=>state.sec.hide?'•••':rp(v),days=[],seen=new Set();
+ for(let d=Math.max(1,state.day-6);d<=state.day;d++){
+  const t=txs.filter(x=>x.day===d&&!x.fromStock),by={};
+  t.filter(x=>!NOD(x)).forEach(x=>{const k=wkCat(x);by[k]=(by[k]||0)+x.amount;seen.add(k);});
+  days.push({d,by,v:sum(Object.values(by)),big:[['belanja','Belanja bahan'],['tagihan','Tagihan'],['selisih','Selisih saldo']].map(([k,l])=>({l,v:sum(t.filter(x=>x.type===k))})).filter(x=>x.v>0)});
+ }
+ const mx=Math.max(1,...days.map(x=>x.v)),cats=WK_CATS.filter(c=>seen.has(c[0]));
+ return `<section class="card wk"><h3 style="font-size:17px">Pengeluaran ${days.length} hari</h3><div>${days.map(x=>{const dt=dateOf(x.d),tip=cats.filter(c=>x.by[c[0]]).map(c=>c[0]+' '+M(x.by[c[0]])).join(', ');return `<div class="wkr${x.d===state.day?' now':''}"><span class="wkd">${DAYS[dt.getDay()].slice(0,3)} ${dt.getDate()}</span><span class="wkt" role="img" aria-label="${tip||'Tidak ada'}">${x.v?`<span style="width:${Math.max(6,x.v/mx*100)}%">${cats.filter(c=>x.by[c[0]]).map(c=>`<i style="flex:${x.by[c[0]]};background:${c[1]}"></i>`).join('')}</span>`:''}</span><b class="num">${M(x.v)}</b></div>${x.big.map(g=>`<div class="wkc"><span>${g.l}</span><b class="num">${M(g.v)}</b></div>`).join('')}`;}).join('')}</div>
+  <div class="wkl">${cats.map(c=>`<span><i style="background:${c[1]}"></i>${c[0]}</span>`).join('')}</div></section>`;
+}
 function polaRules(c){
  const txs=c.txs,budget=c.budget,byDay={},byDayN={};
  // pola
@@ -2451,6 +2466,7 @@ function viewHist(){
  ${pieCard(c)}
  <div class="tiles"><section class="card"><span class="eyebrow">Terpakai</span><span class="mid2">${rp(total)}</span><div class="mini" aria-hidden="true">${last7.map((v,i)=>`<i class="${i===last7.length-1?'on':''}" style="height:${Math.max(8,v/mx7*100)}%"></i>`).join('')}</div></section>
   <section class="card"><span class="eyebrow">Laju</span><div class="col" style="gap:10px"><div class="col" style="gap:4px"><span class="hint">Anggaran ${usedPct}%</span><div class="pbar"><i class="${fast?'bad':''}" style="width:${Math.min(100,usedPct)}%"></i></div></div><div class="col" style="gap:4px"><span class="hint">Waktu ${timePct}%</span><div class="pbar"><i style="width:${timePct}%;background:var(--line-strong)"></i></div></div></div></section></div>
+ ${weekCard(txs)}
  <section class="card"><div class="row"><span class="eyebrow">Sisa untuk dibelanjakan</span><span class="pill ${left<=0?'r':fast?'y':'g'} sm">${left<=0?'Habis':fast?'Lebih cepat dari waktu':'Sesuai laju'}</span></div><span class="bal-big">${rp(Math.max(0,left))}</span><p class="muted">${pred}</p></section>
  <section class="card"><div class="row"><h3 style="font-size:17px">Semua catatan</h3><span class="pill b sm">${txs.some(t=>t.id<1000)?'Data contoh':'Data kamu'}</span></div><input type="text" id="hist-q" placeholder="Cari catatan, kategori, atau nominal" value="${esc(state.histQ||'')}" aria-label="Cari catatan" autocomplete="off"><div id="hist-list">${histGroupsHTML()}</div></section>`;
 }

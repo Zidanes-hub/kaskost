@@ -793,6 +793,7 @@ button.mkrow{font:inherit;color:inherit}
 @keyframes ktseg{from{transform:scaleX(0);opacity:0}}
 @keyframes ktnudge{50%{transform:scale(1.04)}}
 @media (prefers-reduced-motion:reduce){.kt,.kt *{animation:none!important;transition:none!important}.kt .dw-hint.on{opacity:1}}
+.ckbox{display:flex;align-items:center;gap:10px;min-height:54px;padding:0 16px;border:1px solid var(--line);border-radius:16px;background:rgba(253,253,253,.06)}.ckbox:focus-within{border-color:#E7FE25}.ckbox span{flex:none;color:var(--muted);font-weight:700}.ckbox input{flex:1;width:100%;min-width:0;border:0;outline:none;padding:0;background:transparent;color:var(--fg);font:800 22px var(--display);text-align:left;text-align-last:left;font-variant-numeric:tabular-nums}.ckbox input::placeholder{font-size:15px;font-weight:500;color:var(--muted)}
 .kt-set{display:flex;flex-direction:column;gap:12px}.kt-head{gap:4px}.kt-head .kt-big{font-size:56px}
 .kt-seg{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:4px;background:rgba(253,253,253,.08);border-radius:999px}
 .kt-seg button{min-height:44px;border:0;border-radius:999px;background:transparent;color:#FDFDFD;font:inherit;font-weight:800;transition:background .25s,color .25s}
@@ -1505,6 +1506,17 @@ function fixNote(){
  const now=wallets()[sh.w],has=sh.amount!=null,d=has?sh.amount-now:0;
  $('#fx-prev').innerHTML=!has?'<span>Isi angka yang benar-benar ada.</span>':d===0?'<span>Sama dengan catatan.</span>':d<0?`<span><b>${rp(-d)}</b> kurang. Dicatat sebagai selisih, jatah harian ikut menyesuaikan.</span>`:`<span><b>${rp(d)}</b> lebih. Dicatat sebagai uang tambahan: ${state.pct}% dikunci, sisanya menambah jatah.</span>`;
  const bt=$('#fx-save');bt.disabled=!has;bt.textContent=has?`Simpan ${rp(sh.amount)}`:'Isi saldo dulu';
+}
+/* cocokkan saldo: isi angka asli ketiga dompet sekali jalan; kotak kosong tidak diubah */
+function cocokDiffs(){const sh=state.sheet,b=wallets();return Object.keys(WAL).filter(k=>sh.amt[k]!=null).map(k=>({w:k,d:sh.amt[k]-b[k]}));}
+function cocokNote(){
+ const sh=state.sheet;if(!sh||sh.mode!=='cocok')return;
+ const list=cocokDiffs(),hide=state.sec.hide;
+ Object.keys(WAL).forEach(k=>{const el=$('#ckd-'+k),x=list.find(y=>y.w===k);el.hidden=!x;if(!x)return;
+  el.className='pill '+(x.d?'y':'g')+' sm';el.textContent=!x.d?'Cocok':hide?'Beda dari catatan':(x.d<0?'Kurang ':'Lebih ')+rp(Math.abs(x.d));});
+ const less=list.some(x=>x.d<0),more=list.some(x=>x.d>0);
+ $('#ck-info').textContent=[less?'Ingat yang kurang itu buat apa? Catat dulu sebagai pengeluaran. Kalau tidak, disimpan sebagai Selisih.':'',more?`Yang lebih dicatat sebagai uang tambahan: ${state.pct}% dikunci, sisanya menambah jatah.`:''].filter(Boolean).join(' ')||'Kotak yang dikosongkan tidak diubah.';
+ $('#ck-save').disabled=!list.length;
 }
 function updateXferUI(){
  const sh=state.sheet;if(!sh||sh.mode!=='xfer')return;
@@ -2514,7 +2526,7 @@ function viewPlan(){
 const card=h=>`<section class="card">${h}</section>`;
 const SETCATS=[
  ['akun','Akun','Profil dan keluar','user',()=>acctCard()],
- ['uang','Uang dan dompet','Pemasukan, tagihan, dompet','wallet',()=>card(moneyBlock())+incomeCard()+walletSetCard()],
+ ['uang','Uang dan dompet','Pemasukan, tagihan, dompet','wallet',()=>card(`<b>Cocokkan saldo</b><p class="hint">Samakan catatan dengan uang aslimu di rekening, e-wallet, dan dompet.</p><button type="button" class="btn primary full" data-act="open-cocok">Mulai cocokkan</button>`)+card(moneyBlock())+incomeCard()+walletSetCard()],
  ['target','Kunci Tabungan','Persen dan target','shield',()=>{if(!state.kd)state.kd={pct:state.pct,goal:state.goal,aim:state.aim};const k=state.kd,dirty=k.pct!==state.pct||k.goal!==state.goal||k.aim!==state.aim;
   return card(emergencyBlock()+(state.used?`<p class="hint">${state.used>0?'Sudah dibuka':'Ditambah'} ${rp(Math.abs(state.used))} periode ini, ikut diperhitungkan.</p>`:''))+targetCard()+`<button type="button" class="kt-save kt-stick" data-act="kd-save" ${dirty?'':'disabled'}>${dirty?'Simpan':'Tersimpan'}</button>`;}],
  ['batas','Batas dan rencana','Mode, batas, hari bebas','list',()=>modeCard()+capsCard()+freeCard()+planCard()],
@@ -2651,6 +2663,12 @@ function renderSheet(){
   <div class="field"><span class="lab">Uang keluar atau masuk lewat</span><div class="chips" role="group">${Object.keys(WAL).map(k=>`<button type="button" class="chip" data-act="debt-w" data-k="${k}" aria-pressed="${g.w===k}">${WAL[k]}</button>`).join('')}</div></div>
   <div class="preview" id="deb-prev"></div>
   <button type="button" class="btn primary full" id="deb-save" data-act="save-debt"></button>`;
+ }else if(sh.mode==='cocok'){
+  const b=wallets(),name={rekening:'Rekening',ewallet:'E-wallet',tunai:'Uang tunai'};
+  inner=`<div class="sheet-head"><h2>Cocokkan saldo</h2><button type="button" class="xbtn" data-act="close" aria-label="Tutup">${ic('x')}</button></div>
+  ${['rekening','ewallet','tunai'].map(k=>`<div class="field"><label class="lab" for="ck-${k}">${name[k]}</label><div class="ckbox"><span>Rp</span><input id="ck-${k}" class="ck-in" data-w="${k}" inputmode="numeric" autocomplete="off" value="${sh.amt[k]!=null?num(sh.amt[k]):''}" placeholder="isi saldo asli"></div><span class="hint">Di catatan ${M(b[k])}</span><span id="ckd-${k}" style="align-self:flex-start" aria-live="polite" hidden></span></div>`).join('')}
+  <p class="hint" id="ck-info"></p>
+  <button type="button" class="btn primary full" id="ck-save" data-act="save-cocok">Simpan saldo asli</button>`;
  }else if(sh.mode==='fix'){
   const now=wallets()[sh.w];
   inner=`<div class="sheet-head"><h2>Saldo ${WAL[sh.w]}</h2><button type="button" class="xbtn" data-act="close" aria-label="Tutup">${ic('x')}</button></div>
@@ -2683,6 +2701,7 @@ function renderSheet(){
  if(sh.mode==='mode')updateModeUI();
  if(sh.mode==='xfer')updateXferUI();
  if(sh.mode==='fix')fixNote();
+ if(sh.mode==='cocok')cocokNote();
  if(sh.mode==='debt')updateDebtUI();
  if(sh.mode==='pin')updatePinUI();
 }
@@ -2955,6 +2974,12 @@ document.addEventListener('click',e=>{
  else if(a==='del-mode'){const i=state.modes.findIndex(m=>m.id===+b.dataset.id);if(i<0)return;const it=state.modes.splice(i,1)[0];render();toast('Mode dihapus',()=>{state.modes.push(it);render();});}
  else if(a==='open-xfer')openSheet({mode:'xfer',from:'rekening',to:'tunai',amount:50000});
  else if(a==='open-fix'){const w=b.dataset.w,v=wallets()[w];openSheet({mode:'fix',w,amount:!state.sec.hide&&v>=0?v:null});}
+ else if(a==='open-cocok')openSheet({mode:'cocok',amt:{}});
+ else if(a==='save-cocok'){const list=cocokDiffs();if(!list.length)return;const ids=[];closeSheet();
+  list.filter(x=>x.d).forEach(x=>{const id=newId(),note='Selisih '+WAL[x.w];ids.push(id);
+   if(x.d<0)state.tx.push({id,at:Date.now(),day:state.day,type:'selisih',amount:-x.d,w:x.w,note,out:false});else state.extra.push({id,day:state.day,amount:x.d,w:x.w,note});});
+  if(!ids.length){toast('Sudah cocok');return;}
+  render();toast('Saldo dicocokkan',()=>{state.tx=state.tx.filter(t=>!ids.includes(t.id));state.extra=state.extra.filter(t=>!ids.includes(t.id));render();});}
  else if(a==='save-fix'){const sh=state.sheet;if(sh.amount==null)return;const d=sh.amount-wallets()[sh.w],note='Selisih '+WAL[sh.w];closeSheet();
   if(!d){toast('Sudah cocok');return;}
   const id=newId(),list=d<0?'tx':'extra';
@@ -3038,6 +3063,7 @@ document.addEventListener('input',e=>{
  else if(t.id==='deb-note'){state.sheet.d.note=t.value;}
  else if(t.id==='deb-a'){const d=t.value.replace(/\D/g,'').slice(0,9);state.sheet.d.amount=d?+d:0;t.value=d?num(+d):'';updateDebtUI();}
  else if(t.id==='kr-a'){const d=t.value.replace(/\D/g,'').slice(0,8);state.krAmt=d?+d:0;t.value=d?num(+d):'';$('#kr-save').disabled=!(state.krAmt>0);}
+ else if(t.classList.contains('ck-in')){const d=t.value.replace(/\D/g,'').slice(0,9);state.sheet.amt[t.dataset.w]=d?+d:null;t.value=d?num(+d):'';cocokNote();}
  else if(t.id==='fx-a'){const d=t.value.replace(/\D/g,'').slice(0,9);state.sheet.amount=d?+d:null;t.value=d?num(+d):'';fixNote();}
  else if(t.id==='xf-a'){const d=t.value.replace(/\D/g,'').slice(0,9);state.sheet.amount=d?+d:0;t.value=d?num(+d):'';updateXferUI();}
  else if(t.classList&&t.classList.contains('shop-c')){const d=t.value.replace(/\D/g,'').slice(0,8);state.sheet.items[+t.dataset.n].cost=d?+d:0;t.value=d?num(+d):'';updateShopUI();}

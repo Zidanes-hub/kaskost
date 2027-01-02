@@ -1509,14 +1509,24 @@ function fixNote(){
 }
 /* cocokkan saldo: isi angka asli ketiga dompet sekali jalan; kotak kosong tidak diubah */
 function cocokDiffs(){const sh=state.sheet,b=wallets();return Object.keys(WAL).filter(k=>sh.amt[k]!=null).map(k=>({w:k,d:sh.amt[k]-b[k]}));}
+/* yang kurang di satu dompet dan lebih di dompet lain dianggap pindah; hanya selisih totalnya yang pengeluaran atau uang tambahan */
+function cocokPlan(){
+ const list=cocokDiffs(),less=list.filter(x=>x.d<0).map(x=>({w:x.w,a:-x.d})),more=list.filter(x=>x.d>0).map(x=>({w:x.w,a:x.d})),moves=[];
+ less.forEach(l=>more.forEach(m=>{const a=Math.min(l.a,m.a);if(a>0){moves.push({from:l.w,to:m.w,amount:a});l.a-=a;m.a-=a;}}));
+ return {list,moves,out:less.filter(x=>x.a>0),inc:more.filter(x=>x.a>0)};
+}
 function cocokNote(){
  const sh=state.sheet;if(!sh||sh.mode!=='cocok')return;
- const list=cocokDiffs(),hide=state.sec.hide;
- Object.keys(WAL).forEach(k=>{const el=$('#ckd-'+k),x=list.find(y=>y.w===k);el.hidden=!x;if(!x)return;
+ const p=cocokPlan(),hide=state.sec.hide,M=v=>hide?'•••':rp(v),tot=l=>l.reduce((t,x)=>t+x.a,0);
+ Object.keys(WAL).forEach(k=>{const el=$('#ckd-'+k),x=p.list.find(y=>y.w===k);el.hidden=!x;if(!x)return;
   el.className='pill '+(x.d?'y':'g')+' sm';el.textContent=!x.d?'Cocok':hide?'Beda dari catatan':(x.d<0?'Kurang ':'Lebih ')+rp(Math.abs(x.d));});
- const less=list.some(x=>x.d<0),more=list.some(x=>x.d>0);
- $('#ck-info').textContent=[less?'Ingat yang kurang itu buat apa? Catat dulu sebagai pengeluaran. Kalau tidak, disimpan sebagai Selisih.':'',more?`Yang lebih dicatat sebagai uang tambahan: ${state.pct}% dikunci, sisanya menambah jatah.`:''].filter(Boolean).join(' ')||'Kotak yang dikosongkan tidak diubah.';
- $('#ck-save').disabled=!list.length;
+ const msg=[];
+ p.moves.forEach(m=>msg.push(`${M(m.amount)} dianggap pindah dari ${WAL[m.from]} ke ${WAL[m.to]}, bukan pengeluaran.`));
+ if(p.out.length)msg.push(`Total uang kurang ${M(tot(p.out))}. Ingat buat apa? Catat dulu sebagai pengeluaran. Kalau tidak, disimpan sebagai Selisih.`);
+ if(p.inc.length)msg.push(`Total uang lebih ${M(tot(p.inc))}, dicatat sebagai uang tambahan: ${state.pct}% dikunci, sisanya menambah jatah.`);
+ if(p.list.length<3)msg.push('Isi ketiganya supaya uang yang cuma pindah dompet tidak terhitung sebagai pengeluaran.');
+ $('#ck-info').textContent=msg.join(' ');
+ $('#ck-save').disabled=!p.list.length;
 }
 function updateXferUI(){
  const sh=state.sheet;if(!sh||sh.mode!=='xfer')return;
@@ -2975,11 +2985,13 @@ document.addEventListener('click',e=>{
  else if(a==='open-xfer')openSheet({mode:'xfer',from:'rekening',to:'tunai',amount:50000});
  else if(a==='open-fix'){const w=b.dataset.w,v=wallets()[w];openSheet({mode:'fix',w,amount:!state.sec.hide&&v>=0?v:null});}
  else if(a==='open-cocok')openSheet({mode:'cocok',amt:{}});
- else if(a==='save-cocok'){const list=cocokDiffs();if(!list.length)return;const ids=[];closeSheet();
-  list.filter(x=>x.d).forEach(x=>{const id=newId(),note='Selisih '+WAL[x.w];ids.push(id);
-   if(x.d<0)state.tx.push({id,at:Date.now(),day:state.day,type:'selisih',amount:-x.d,w:x.w,note,out:false});else state.extra.push({id,day:state.day,amount:x.d,w:x.w,note});});
+ else if(a==='save-cocok'){const p=cocokPlan();if(!p.list.length)return;const ids=[];closeSheet();
+  p.moves.forEach(m=>{const id=newId();ids.push(id);state.xfer.push({id,day:state.day,from:m.from,to:m.to,amount:m.amount});});
+  p.out.forEach(x=>{const id=newId();ids.push(id);state.tx.push({id,at:Date.now(),day:state.day,type:'selisih',amount:x.a,w:x.w,note:'Selisih '+WAL[x.w],out:false});});
+  p.inc.forEach(x=>{const id=newId();ids.push(id);state.extra.push({id,day:state.day,amount:x.a,w:x.w,note:'Selisih '+WAL[x.w]});});
   if(!ids.length){toast('Sudah cocok');return;}
-  render();toast('Saldo dicocokkan',()=>{state.tx=state.tx.filter(t=>!ids.includes(t.id));state.extra=state.extra.filter(t=>!ids.includes(t.id));render();});}
+  const keep=t=>!ids.includes(t.id);
+  render();toast('Saldo dicocokkan',()=>{state.tx=state.tx.filter(keep);state.extra=state.extra.filter(keep);state.xfer=state.xfer.filter(keep);render();});}
  else if(a==='save-fix'){const sh=state.sheet;if(sh.amount==null)return;const d=sh.amount-wallets()[sh.w],note='Selisih '+WAL[sh.w];closeSheet();
   if(!d){toast('Sudah cocok');return;}
   const id=newId(),list=d<0?'tx':'extra';
